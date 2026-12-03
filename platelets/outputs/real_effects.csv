@@ -1,0 +1,12 @@
+parameter,simulator_default,real_estimate,ci_low,ci_high,source
+tr_weekend,0.3,0.174,0.147,0.201,"FARS crashes, weekend/holiday"
+tr_holiday_summer,0.25,-0.013,-0.064,0.039,"FARS crashes, holiday window x summer"
+tr_heat,0.35,-0.033,-0.064,-0.002,"FARS crashes, per 8C above 27C"
+tr_snow,0.12,-0.245,-0.351,-0.139,"FARS crashes, per 5 cm snow"
+tr_summer,0.15,0.187,0.151,0.223,"FARS crashes, May-Sep"
+flu_icu,0.17,0.022,0.016,0.029,HHS UT non-COVID ICU census per flu_z (no month controls)
+flu_med,0.1,0.04,0.032,0.048,HHS UT non-COVID inpatients per flu_z (no month controls)
+flu_icu (with month controls),0.17,0.018,0.011,0.025,"same, flu identified only from season-to-season differences"
+flu_med (with month controls),0.1,0.054,0.047,0.062,"same, flu identified only from season-to-season differences"
+census_phi,0.93,0.801,,,"HHS UT statewide non-COVID inpatient census, AR(1) of residual"
+census_sd,0.07,0.0442,,,same; statewide is smoother than one hospital -> lower bound

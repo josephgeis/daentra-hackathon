@@ -1,0 +1,21 @@
+scenario,policy,emerg_MAE,units_expired,waste_pct,short_units,shortage_days,avg_on_hand,expired_vs_GBM_internal
+none,fixed par level,,239.33,5.67,16.67,5.67,13.23,202.3
+none,weekday average,2.47,29.67,0.74,12.33,4.67,9.78,-7.3
+none,GBM internal,2.65,37.0,0.92,14.67,7.0,9.95,0.0
+none,GBM + flu & weather,2.63,34.0,0.84,16.0,6.0,9.48,-3.0
+real data,fixed par level,,299.0,6.94,14.0,6.33,14.09,259.0
+real data,weekday average,2.52,30.67,0.75,17.33,7.0,9.56,-9.3
+real data,GBM internal,2.64,40.0,0.99,18.0,6.0,10.24,0.0
+real data,GBM + flu & weather,2.6,30.0,0.74,18.33,6.67,9.95,-10.0
+real upper CI,fixed par level,,326.67,7.54,20.33,5.67,14.81,280.3
+real upper CI,weekday average,2.4,43.33,1.08,17.67,6.67,10.1,-3.0
+real upper CI,GBM internal,2.52,46.33,1.15,16.67,6.33,10.02,0.0
+real upper CI,GBM + flu & weather,2.52,50.67,1.25,15.67,6.0,10.68,4.3
+as written,fixed par level,,289.0,6.73,15.33,5.67,13.94,251.0
+as written,weekday average,2.48,36.0,0.88,22.33,6.67,9.7,-2.0
+as written,GBM internal,2.62,38.0,0.93,19.0,6.0,10.22,0.0
+as written,GBM + flu & weather,2.67,46.67,1.14,16.67,6.33,10.57,8.7
+2x as written,fixed par level,,321.67,7.43,21.0,6.33,14.65,263.0
+2x as written,weekday average,2.63,37.67,0.93,19.33,7.0,10.42,-21.0
+2x as written,GBM internal,2.77,58.67,1.45,17.67,7.0,11.35,0.0
+2x as written,GBM + flu & weather,2.76,44.33,1.09,19.67,6.67,11.07,-14.3
