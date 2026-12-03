@@ -1,46 +1,76 @@
 scenario,seed,booked_used_rate,policy,units_expired,waste_pct,short_units,shortage_days,avg_on_hand
 as written,20261203,0.6502628440164333,fixed par level,268.0,6.15,20.0,5.0,14.05
+as written,20261203,0.6502628440164333,monthly par (realistic),170.0,3.99,24.0,7.0,12.96
+as written,20261203,0.6502628440164333,monthly par by weekday,118.0,2.8,18.0,7.0,13.01
 as written,20261203,0.6502628440164333,"weekday average, no calendar",71.0,1.71,24.0,6.0,11.1
 as written,20261203,0.6502628440164333,calendar + weekday average,28.0,0.68,20.0,6.0,9.81
 as written,20261204,0.6479492819252167,fixed par level,319.0,7.35,17.0,6.0,14.28
+as written,20261204,0.6479492819252167,monthly par (realistic),201.0,4.77,21.0,7.0,13.1
+as written,20261204,0.6479492819252167,monthly par by weekday,169.0,4.05,27.0,7.0,13.6
 as written,20261204,0.6479492819252167,"weekday average, no calendar",103.0,2.49,14.0,5.0,11.75
 as written,20261204,0.6479492819252167,calendar + weekday average,74.0,1.81,20.0,7.0,11.03
 as written,20261205,0.6428665294143414,fixed par level,280.0,6.7,9.0,6.0,13.5
+as written,20261205,0.6428665294143414,monthly par (realistic),140.0,3.47,11.0,6.0,12.05
+as written,20261205,0.6428665294143414,monthly par by weekday,86.0,2.16,13.0,7.0,12.2
 as written,20261205,0.6428665294143414,"weekday average, no calendar",41.0,1.04,19.0,7.0,9.86
 as written,20261205,0.6428665294143414,calendar + weekday average,6.0,0.15,27.0,7.0,8.2
 Wales audit (~77% used),20261203,0.7384370720501833,fixed par level,267.0,5.79,22.0,6.0,14.7
+Wales audit (~77% used),20261203,0.7384370720501833,monthly par (realistic),141.0,3.15,30.0,7.0,13.35
+Wales audit (~77% used),20261203,0.7384370720501833,monthly par by weekday,114.0,2.55,18.0,7.0,14.34
 Wales audit (~77% used),20261203,0.7384370720501833,"weekday average, no calendar",63.0,1.43,23.0,7.0,11.91
 Wales audit (~77% used),20261203,0.7384370720501833,calendar + weekday average,28.0,0.64,20.0,7.0,9.68
 Wales audit (~77% used),20261204,0.7402423771941173,fixed par level,336.0,7.32,15.0,5.0,14.91
+Wales audit (~77% used),20261204,0.7402423771941173,monthly par (realistic),172.0,3.89,22.0,6.0,12.78
+Wales audit (~77% used),20261204,0.7402423771941173,monthly par by weekday,134.0,3.06,25.0,7.0,13.08
 Wales audit (~77% used),20261204,0.7402423771941173,"weekday average, no calendar",78.0,1.8,14.0,6.0,11.56
 Wales audit (~77% used),20261204,0.7402423771941173,calendar + weekday average,52.0,1.21,21.0,7.0,10.78
 Wales audit (~77% used),20261205,0.7319199264093915,fixed par level,276.0,6.26,11.0,7.0,14.22
+Wales audit (~77% used),20261205,0.7319199264093915,monthly par (realistic),151.0,3.52,10.0,6.0,13.23
+Wales audit (~77% used),20261205,0.7319199264093915,monthly par by weekday,102.0,2.41,10.0,7.0,13.09
 Wales audit (~77% used),20261205,0.7319199264093915,"weekday average, no calendar",57.0,1.36,13.0,6.0,10.96
 Wales audit (~77% used),20261205,0.7319199264093915,calendar + weekday average,5.0,0.12,25.0,7.0,8.6
 Parkland no-shows (16% outpt),20261203,0.6365745807976884,fixed par level,225.0,5.36,26.0,7.0,13.18
+Parkland no-shows (16% outpt),20261203,0.6365745807976884,monthly par (realistic),250.0,5.91,16.0,4.0,13.64
+Parkland no-shows (16% outpt),20261203,0.6365745807976884,monthly par by weekday,278.0,6.52,10.0,4.0,15.39
 Parkland no-shows (16% outpt),20261203,0.6365745807976884,"weekday average, no calendar",56.0,1.39,28.0,7.0,11.03
 Parkland no-shows (16% outpt),20261203,0.6365745807976884,calendar + weekday average,34.0,0.85,17.0,7.0,10.1
 Parkland no-shows (16% outpt),20261204,0.6338070499334507,fixed par level,288.0,6.8,6.0,4.0,13.29
+Parkland no-shows (16% outpt),20261204,0.6338070499334507,monthly par (realistic),187.0,4.53,14.0,7.0,12.92
+Parkland no-shows (16% outpt),20261204,0.6338070499334507,monthly par by weekday,83.0,2.07,35.0,7.0,11.7
 Parkland no-shows (16% outpt),20261204,0.6338070499334507,"weekday average, no calendar",47.0,1.18,16.0,6.0,9.92
 Parkland no-shows (16% outpt),20261204,0.6338070499334507,calendar + weekday average,14.0,0.35,24.0,7.0,8.89
 Parkland no-shows (16% outpt),20261205,0.630728920579013,fixed par level,340.0,7.96,15.0,4.0,14.5
+Parkland no-shows (16% outpt),20261205,0.630728920579013,monthly par (realistic),234.0,5.63,22.0,7.0,13.7
+Parkland no-shows (16% outpt),20261205,0.630728920579013,monthly par by weekday,133.0,3.28,23.0,7.0,12.64
 Parkland no-shows (16% outpt),20261205,0.630728920579013,"weekday average, no calendar",61.0,1.53,17.0,6.0,11.37
 Parkland no-shows (16% outpt),20261205,0.630728920579013,calendar + weekday average,39.0,0.98,17.0,7.0,9.36
 pessimistic (~50% used),20261203,0.4883640001739963,fixed par level,233.0,6.05,12.0,6.0,13.04
+pessimistic (~50% used),20261203,0.4883640001739963,monthly par (realistic),204.0,5.34,15.0,6.0,12.86
+pessimistic (~50% used),20261203,0.4883640001739963,monthly par by weekday,77.0,2.09,19.0,7.0,11.49
 pessimistic (~50% used),20261203,0.4883640001739963,"weekday average, no calendar",89.0,2.4,8.0,4.0,11.22
 pessimistic (~50% used),20261203,0.4883640001739963,calendar + weekday average,29.0,0.8,20.0,6.0,9.84
 pessimistic (~50% used),20261204,0.4897057561979926,fixed par level,259.0,6.43,16.0,7.0,13.78
+pessimistic (~50% used),20261204,0.4897057561979926,monthly par (realistic),229.0,5.73,19.0,6.0,13.54
+pessimistic (~50% used),20261204,0.4897057561979926,monthly par by weekday,229.0,5.73,21.0,7.0,13.69
 pessimistic (~50% used),20261204,0.4897057561979926,"weekday average, no calendar",52.0,1.36,14.0,6.0,10.56
 pessimistic (~50% used),20261204,0.4897057561979926,calendar + weekday average,34.0,0.89,13.0,6.0,9.96
 pessimistic (~50% used),20261205,0.4858631921824104,fixed par level,386.0,9.78,12.0,7.0,13.98
+pessimistic (~50% used),20261205,0.4858631921824104,monthly par (realistic),338.0,8.69,19.0,7.0,13.92
+pessimistic (~50% used),20261205,0.4858631921824104,monthly par by weekday,304.0,7.88,21.0,7.0,14.29
 pessimistic (~50% used),20261205,0.4858631921824104,"weekday average, no calendar",97.0,2.65,9.0,6.0,10.73
 pessimistic (~50% used),20261205,0.4858631921824104,calendar + weekday average,80.0,2.2,15.0,7.0,10.25
 chaotic (25% cancel),20261203,0.40089262273562615,fixed par level,233.0,7.06,13.0,4.0,10.68
+chaotic (25% cancel),20261203,0.40089262273562615,monthly par (realistic),159.0,4.94,19.0,7.0,9.65
+chaotic (25% cancel),20261203,0.40089262273562615,monthly par by weekday,260.0,7.84,25.0,7.0,11.87
 chaotic (25% cancel),20261203,0.40089262273562615,"weekday average, no calendar",136.0,4.24,10.0,7.0,10.18
 chaotic (25% cancel),20261203,0.40089262273562615,calendar + weekday average,100.0,3.15,12.0,6.0,9.64
 chaotic (25% cancel),20261204,0.3998012873126269,fixed par level,274.0,8.0,9.0,3.0,11.85
+chaotic (25% cancel),20261204,0.3998012873126269,monthly par (realistic),158.0,4.79,16.0,7.0,10.91
+chaotic (25% cancel),20261204,0.3998012873126269,monthly par by weekday,163.0,4.93,16.0,7.0,11.18
 chaotic (25% cancel),20261204,0.3998012873126269,"weekday average, no calendar",66.0,2.05,14.0,6.0,9.76
 chaotic (25% cancel),20261204,0.3998012873126269,calendar + weekday average,53.0,1.66,15.0,7.0,8.88
 chaotic (25% cancel),20261205,0.40024299227631693,fixed par level,283.0,7.56,17.0,7.0,13.28
+chaotic (25% cancel),20261205,0.40024299227631693,monthly par (realistic),175.0,4.82,21.0,7.0,12.09
+chaotic (25% cancel),20261205,0.40024299227631693,monthly par by weekday,164.0,4.53,15.0,6.0,12.19
 chaotic (25% cancel),20261205,0.40024299227631693,"weekday average, no calendar",86.0,2.42,16.0,6.0,10.76
 chaotic (25% cancel),20261205,0.40024299227631693,calendar + weekday average,93.0,2.61,10.0,6.0,11.33

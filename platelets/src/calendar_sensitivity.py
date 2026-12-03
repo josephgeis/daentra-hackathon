@@ -9,7 +9,13 @@ were assumed, so we sweep them across values anchored to published figures:
   Parkland no-shows  outpatient no-show / cancellation 16.4% (Parkland Health infusion center, ASCO QTP 2020)
   pessimistic        15% cancellations everywhere and low use (~50% transfused)
   chaotic            25% cancellations everywhere and low use
-Policies: fixed par level; weekday average WITHOUT the calendar; calendar + weekday-average emergency; oracle.
+Policies:
+  fixed par level                 one standing order level for the whole year (weak baseline)
+  monthly par (realistic)         what blood banks typically do: on the 1st of each month, reset the par to the
+                                  last 28 days' average usage + a safety buffer (k x daily sd)
+  monthly par by weekday          same, with a separate par for each weekday from the last 8 weeks
+  weekday average, no calendar    recent level x weekday factor, updated daily (no ML, no appointments)
+  calendar + weekday average      booked units x historical use rate + weekday-average emergency
 Metric: units expired in 2024 at the least-waste setting with shortages on <= 2% of days.
 
 Output: outputs/calendar_sensitivity_runs.csv, outputs/calendar_sensitivity_summary.csv
@@ -49,6 +55,29 @@ def array_policy(fc, sd, z):
         h = c["horizon"]
         return fc[i + 1:i + 1 + h].sum() + z * np.sqrt((sd[i + 1:i + 1 + h] ** 2).sum())
     return pol
+
+
+def monthly_par(f, by_weekday):
+    """Par levels a blood bank would set at each month start from PAST usage only.
+    Returns per-day (level, sd) arrays: level = mean usage, sd = daily sd (buffer = z * sd in the policy)."""
+    y = f.y_total_units.values
+    dates = f.date
+    lvl, sd = np.full(len(f), np.nan), np.full(len(f), np.nan)
+    month_starts = f.index[dates.dt.is_month_start]
+    for k, s in enumerate(month_starts):
+        e = month_starts[k + 1] if k + 1 < len(month_starts) else len(f)
+        if by_weekday:
+            if s < 56:
+                continue
+            hist = f.iloc[s - 56:s]
+            m = hist.groupby("dow").y_total_units.agg(["mean", "std"])
+            lvl[s:e] = f.dow.iloc[s:e].map(m["mean"]).values
+            sd[s:e] = f.dow.iloc[s:e].map(m["std"]).values
+        else:
+            if s < 28:
+                continue
+            lvl[s:e], sd[s:e] = y[s - 28:s].mean(), y[s - 28:s].std()
+    return lvl, sd
 
 
 def forecasts(f):
@@ -94,6 +123,9 @@ def main():
             f = S.build_features(days, appts, demand)
             used = appts.units_transfused.sum() / appts.units_booked.sum()
             fams = {"fixed par level": (inv.fixed_par, range(12, 40))}
+            for name, wk in [("monthly par (realistic)", False), ("monthly par by weekday", True)]:
+                lvl, sdv = monthly_par(f, wk)
+                fams[name] = ((lambda a, b: lambda z: array_policy(a, b, z))(lvl, sdv), zs)
             for name, (fc, sd) in forecasts(f).items():
                 fams[name] = ((lambda fc, sd: lambda z: array_policy(fc, sd, z))(fc, sd), zs)
             for pol, (fam, params) in fams.items():
@@ -109,7 +141,9 @@ def main():
          [["booked_used_rate", "units_expired", "waste_pct", "short_units", "shortage_days", "avg_on_hand"]]
          .mean().round(2).reset_index())
     par = s[s.policy == "fixed par level"].set_index("scenario").units_expired
-    s["waste_cut_vs_par_pct"] = (100 * (1 - s.units_expired / s.scenario.map(par))).round(0)
+    s["waste_cut_vs_fixed_par_pct"] = (100 * (1 - s.units_expired / s.scenario.map(par))).round(0)
+    mpar = s[s.policy == "monthly par (realistic)"].set_index("scenario").units_expired
+    s["waste_cut_vs_monthly_par_pct"] = (100 * (1 - s.units_expired / s.scenario.map(mpar))).round(0)
     s.to_csv(OUT / "calendar_sensitivity_summary.csv", index=False)
     pd.set_option("display.width", 200)
     print(s.to_string(index=False))

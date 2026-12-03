@@ -88,13 +88,19 @@ forecastable part (R² ≤ 0.07) comes mostly from recent census, not outside si
 
 ### 3. Booked-vs-used rate sweep (`src/calendar_sensitivity.py` → `outputs/calendar_sensitivity_summary.csv`)
 
-| Scenario (share of booked units transfused) | Fixed par | Weekday avg, no calendar | Calendar + weekday avg |
-|---|---|---|---|
-| as written (65%) | 289 | 72 (−75%) | 36 (−88%) |
-| Wales audit (~74%) | 293 | 66 (−77%) | 28 (−90%) |
-| Parkland 16% outpatient no-shows (63%) | 284 | 55 (−81%) | 29 (−90%) |
-| pessimistic (~49%) | 293 | 79 (−73%) | 48 (−84%) |
-| chaotic, 25% cancellations (~40%) | 263 | 96 (−64%) | 82 (−69%) |
+Units expired in 2024 at ≤2% shortage days (mean of 3 seeds); % change is vs the **monthly par**, the realistic
+baseline:
+
+| Scenario (share of booked units transfused) | Fixed par (never changes) | **Monthly par** (realistic) | Monthly par by weekday | Weekday avg, no calendar | Calendar + weekday avg |
+|---|---|---|---|---|---|
+| as written (65%) | 289 | **170** | 124 (−27%) | 72 (−58%) | 36 (−79%) |
+| Wales audit (~74%) | 293 | **155** | 117 (−25%) | 66 (−57%) | 28 (−82%) |
+| Parkland 16% outpatient no-shows (63%) | 284 | **224** | 165 (−26%) | 55 (−76%) | 29 (−87%) |
+| pessimistic (~49%) | 293 | **257** | 203 (−21%) | 79 (−69%) | 48 (−81%) |
+| chaotic, 25% cancellations (~40%) | 263 | **164** | 196 (+19%) | 96 (−41%) | 82 (−50%) |
+
+"Monthly par" is what blood banks typically do: on the 1st of each month, reset the standing order to the
+last 28 days' average usage plus a safety buffer (buffer size swept, best setting kept). It uses past usage only.
 
 Rate sources:
 - Wales "Where Do Platelets Go" audit (Welsh health boards): 70% of platelets ordered for a specific patient were
@@ -108,11 +114,13 @@ Rate sources:
   an assumption, swept from 25% to 55%.
 
 ### What holds up
-1. **Most of the gain over a fixed standing order comes from ordering to a weekday pattern that tracks the recent
-   level** (−64% to −81% waste). A fixed par that never adjusts is a weak baseline; real blood banks retune par
-   levels, so this gain is an upper bound.
-2. **The appointment calendar roughly halves the remaining waste** when bookings are reasonably reliable. Its
-   value shrinks to a small gain when about 25% of bookings cancel.
+1. **Against a realistic, monthly-retuned par level, the calendar-based forecast cuts expired platelets by
+   79–87%** under realistic booking rates, and by 50% when a quarter of bookings cancel. Shortages are held
+   to the same ≤2% of days. A never-changing fixed par is a weak strawman (it wastes about 290 units); the
+   monthly par (155–257) is the comparison to quote.
+2. **Most of that gain comes from updating daily to a weekday pattern that tracks the recent level** (−41% to
+   −76% vs monthly par). The appointment calendar then roughly halves what's left when bookings are reasonably
+   reliable.
 3. **Flu and weather forecasting is not worth it at this scale.** This conclusion holds across every effect size
    tested, including ones tilted in its favour, so it doesn't depend on the made-up numbers.
 
@@ -124,7 +132,7 @@ python platelets/src/inventory.py             # baseline policy curves -> output
 python platelets/src/fetch_real.py            # real data for calibration -> data/real
 python platelets/src/calibrate_real.py        # real effect sizes -> outputs/real_effects.*
 python platelets/src/sensitivity.py           # flu/weather sweep (~12 min)
-python platelets/src/calendar_sensitivity.py  # booked-vs-used sweep (~2 min)
+python platelets/src/calendar_sensitivity.py  # booked-vs-used sweep (~3 min)
 ```
 
 ## Not used: MIMIC-IV demo
