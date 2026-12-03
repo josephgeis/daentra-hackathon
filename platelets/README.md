@@ -48,15 +48,83 @@ shortages to ≤2% of days (`outputs/baseline_frontier_test2024.csv` has the ful
 | Calendar + weekday-average emergency | 4,131 | 41 | 1.0% | 18 | 7 |
 | Oracle (perfect foresight) | 4,101 | 0 | 0% | 0 | 0 |
 
-Just reading the appointment calendar removes most waste. The next step is a neural net that forecasts
-the **emergency** part (from flu, weather, calendar and recent demand) to beat the calendar + average
-row, especially on shortage days.
+## Checking the result isn't circular
+
+The simulator's effect sizes were originally picked by hand, so any finding about them would just read them
+back. Three checks:
+
+### 1. Real-data effect sizes (`src/calibrate_real.py` → `outputs/real_effects.csv`)
+Estimated with the simulator's exact term definitions:
+
+| Effect | Simulator default | Real estimate (95% CI) | Real data |
+|---|---|---|---|
+| Flu → ICU patients, per flu_z | 0.17 | 0.022 (0.016–0.029) | HHS Protect, Utah daily non-COVID adult ICU census, Aug 2020–Apr 2024 |
+| Flu → medical inpatients, per flu_z | 0.10 | 0.040 (0.032–0.048) | same, non-COVID inpatients |
+| Weekend/holiday → trauma | 0.30 | 0.17 (0.15–0.20) | NHTSA FARS, 24,704 fatal crashes, 8 Mountain West states, 2016–2023 |
+| Summer → trauma | 0.15 | 0.19 (0.15–0.22) | same |
+| Heat (per 8 °C above 27 °C) → trauma | 0.35 | −0.03 (−0.06–0.00) | same, with Open-Meteo daily weather |
+| Snow (per 5 cm) → trauma | 0.12 | −0.24 (−0.35 to −0.14) | same: fewer fatal crashes on snowy days |
+| Holiday window × summer → trauma | 0.25 | −0.01 (−0.06–0.04) | same |
+
+The simulator overstated flu about 8× for the ICU and got heat and snow the wrong way round. Caveats: fatal crashes
+stand in for severe trauma and leave out falls, which ice increases. The flu estimates assume platelet use per
+patient is constant.
+
+### 2. Flu/weather effect-strength sweep (`src/sensitivity.py` → `outputs/sensitivity_summary.csv`)
+2024 units expired at ≤2% shortage days, mean of 3 seeds:
+
+| Flu/weather effect strength | Fixed par | Calendar + weekday avg | GBM, hospital data | GBM + flu & weather |
+|---|---|---|---|---|
+| none | 239 | 30 | 37 | 34 |
+| real-data estimate | 299 | 31 | 40 | 30 |
+| real upper CI | 327 | 43 | 46 | 51 |
+| as written | 289 | 36 | 38 | 47 |
+| 2× as written | 322 | 38 | 59 | 44 |
+
+**Flu and weather never earn their place.** Even at twice the hand-picked effects, the ML models don't beat a
+weekday average, and their differences (about ±10 units) are within seed noise. At this hospital's scale, daily
+emergency demand is dominated by randomness (mean about 6.4 units/day, standard deviation about 3.2). The
+forecastable part (R² ≤ 0.07) comes mostly from recent census, not outside signals.
+
+### 3. Booked-vs-used rate sweep (`src/calendar_sensitivity.py` → `outputs/calendar_sensitivity_summary.csv`)
+
+| Scenario (share of booked units transfused) | Fixed par | Weekday avg, no calendar | Calendar + weekday avg |
+|---|---|---|---|
+| as written (65%) | 289 | 72 (−75%) | 36 (−88%) |
+| Wales audit (~74%) | 293 | 66 (−77%) | 28 (−90%) |
+| Parkland 16% outpatient no-shows (63%) | 284 | 55 (−81%) | 29 (−90%) |
+| pessimistic (~49%) | 293 | 79 (−73%) | 48 (−84%) |
+| chaotic, 25% cancellations (~40%) | 263 | 96 (−64%) | 82 (−69%) |
+
+Rate sources:
+- Wales "Where Do Platelets Go" audit (Welsh health boards): 70% of platelets ordered for a specific patient were
+  transfused to that patient, 21% were not and 9% were not recorded. 85% of requests were medical, mostly
+  haematology ([report](https://bhnog.wales.nhs.uk/wp-content/uploads/2022/04/Where-Do-Platelets-Go-Report-BT.pdf)).
+- Parkland Health oncology infusion center: 16.4% no-show rate (ASCO Quality Training Program, 2020)
+  ([PDF](https://old-prod.asco.org/sites/new-www.asco.org/files/content-files/practice-patients/documents/Reducing-Parkland-Medical-Oncology-Infusion-No-Show-Rate.pdf)).
+- Vendor-reported (treat with caution): 10–18% same-day infusion cancellations
+  ([Becker's / LeanTaaS](https://beckershospitalreview.com/hospital-management-administration/greater-capacity-stronger-care-how-ucsd-moores-cancer-center-reduced-infusion-patients-no-show-rate-by-up-to-50.html)).
+- No published platelet-specific "booked for surgery but not transfused" rate was found. The surgical 42% stays
+  an assumption, swept from 25% to 55%.
+
+### What holds up
+1. **Most of the gain over a fixed standing order comes from ordering to a weekday pattern that tracks the recent
+   level** (−64% to −81% waste). A fixed par that never adjusts is a weak baseline; real blood banks retune par
+   levels, so this gain is an upper bound.
+2. **The appointment calendar roughly halves the remaining waste** when bookings are reasonably reliable. Its
+   value shrinks to a small gain when about 25% of bookings cancel.
+3. **Flu and weather forecasting is not worth it at this scale.** This conclusion holds across every effect size
+   tested, including ones tilted in its favour, so it doesn't depend on the made-up numbers.
 
 ## Run
 ```
-pip install numpy pandas
-python platelets/src/simulate_hospital.py   # regenerates data/sim (seeded)
-python platelets/src/inventory.py           # baseline policy curves -> outputs/
+pip install -r requirements.txt               # numpy, pandas, scikit-learn
+python platelets/src/simulate_hospital.py     # regenerates data/sim (seeded)
+python platelets/src/inventory.py             # baseline policy curves -> outputs/
+python platelets/src/fetch_real.py            # real data for calibration -> data/real
+python platelets/src/calibrate_real.py        # real effect sizes -> outputs/real_effects.*
+python platelets/src/sensitivity.py           # flu/weather sweep (~12 min)
+python platelets/src/calendar_sensitivity.py  # booked-vs-used sweep (~2 min)
 ```
 
 ## Not used: MIMIC-IV demo

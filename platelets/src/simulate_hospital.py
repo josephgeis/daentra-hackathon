@@ -99,6 +99,9 @@ DEFAULT_EFFECTS = {
     "mtp_weekend": 0.5, "mtp_summer": 0.3, "mtp_heat": 0.3,
     "census_phi": 0.93, "census_sd": 0.07,
     "nb_size_medical": 8.0, "nb_size_trauma": 3.0, "nb_size_surgery": 4.0,
+    # scheduled side: share of booked units actually transfused (if not cancelled), and cancellation rates
+    "p_used_outpatient_onc": 0.70, "p_used_inpatient_hemonc": 0.82, "p_used_elective_surgery": 0.42,
+    "cancel_outpatient_onc": 0.07, "cancel_inpatient_hemonc": 0.07, "cancel_elective_surgery": 0.07,
 }
 
 
@@ -113,9 +116,9 @@ def simulate(days, rng, fx=None):
     # ---------------- scheduled: book appointments ----------------
     # type: (mean booked/day on a full weekday, weekend factor, units/booking choices, p_used, lead days range)
     types = {
-        "outpatient_onc":   (2.6, 0.05, ([1], [1.0]),        0.70, (1, 7)),
-        "inpatient_hemonc": (3.0, 0.75, ([1, 2], [0.85, 0.15]), 0.82, (1, 4)),
-        "elective_surgery": (1.4, 0.00, ([1, 2], [0.5, 0.5]),  0.42, (3, 21)),
+        "outpatient_onc":   (2.6, 0.05, ([1], [1.0]),        fx["p_used_outpatient_onc"], (1, 7)),
+        "inpatient_hemonc": (3.0, 0.75, ([1, 2], [0.85, 0.15]), fx["p_used_inpatient_hemonc"], (1, 4)),
+        "elective_surgery": (1.4, 0.00, ([1, 2], [0.5, 0.5]),  fx["p_used_elective_surgery"], (3, 21)),
     }
     kind = {"outpatient_onc": "outpatient", "inpatient_hemonc": "medicine",
             "elective_surgery": "elective"}
@@ -132,7 +135,7 @@ def simulate(days, rng, fx=None):
             for _ in range(k):
                 units = rng.choice(u, p=p)
                 lead = rng.integers(lo, hi + 1)
-                cancelled = rng.random() < 0.07
+                cancelled = rng.random() < fx[f"cancel_{typ}"]
                 if cancelled:
                     used = 0
                 elif typ == "elective_surgery":
