@@ -175,7 +175,8 @@ def fig_frontier(fronts, chosen):
     fig.subplots_adjust(top=0.84)
     titles(fig, "Better ordering moves the whole waste-vs-shortage curve toward zero",
            "Each line sweeps one policy's safety buffer: more buffer means fewer shortages but more waste.\n"
-           "Bottom-left is better. Big dots = each policy at the setting chosen on 2023.",
+           "Bottom-left is better. Big dots = each policy at the setting chosen on 2023.\n"
+           "One simulated year (run 1 of 3), so its totals differ from the 3-run averages in charts 1-2.",
            foot="Simulated 400-bed hospital, default assumptions, test year 2024, one simulation seed. "
                 "Fixed par extends past the right edge.")
     save(fig, "3_waste_vs_shortage_tradeoff.png")
@@ -198,7 +199,8 @@ def fig_cumulative(logs):
     ax.set_xlim(logs[ORDER[0]].date.iloc[0], logs[ORDER[0]].date.iloc[-1])
     ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%b"))
     titles(fig, "Waste builds up all year under par levels; our forecast stays near zero",
-           "Running total of expired platelet units through 2024, each policy at the safety buffer chosen on 2023.",
+           "Running total of expired platelet units through 2024, each policy at the safety buffer chosen on 2023.\n"
+           "One simulated year (run 1 of 3), so its totals differ from the 3-run averages in charts 1-2.",
            foot="Simulated 400-bed hospital, default assumptions, test year 2024, one simulation seed. "
                 "Buffers were chosen on 2023 to keep shortages to about 2% of days.")
     save(fig, "4_cumulative_waste_2024.png")
@@ -228,9 +230,10 @@ def fig_stock(f, logs):
            "Six weeks in spring 2024. Gray bars = units used that day; line = stock on hand that morning; "
            "red dots = units that expired (bigger = more).\n"
            "The monthly par holds a fixed cushion (spikes are Saturday deliveries that also cover Sunday); "
-           "the forecast follows weekdays and booked appointments.",
+           "the forecast follows weekdays and booked appointments.\n"
+           "Same simulated year as charts 3-4 (run 1 of 3).",
            foot="Simulated 400-bed hospital, default assumptions, one simulation seed.")
-    fig.subplots_adjust(hspace=0.38, top=0.86)
+    fig.subplots_adjust(hspace=0.38, top=0.83)
     save(fig, "5_stock_vs_demand_zoom.png")
 
 
