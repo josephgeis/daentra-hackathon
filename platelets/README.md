@@ -170,6 +170,7 @@ a larger hospital, or an emergency same-day top-up.
 7. `7_waste_and_shortage_rates.png`: % of ordered units wasted and % of days with a shortage, by booking scenario
 8. `8_what_didnt_help.png`: buffer-shape experiments, waste and shortages side by side
 9. `9_how_the_order_is_built.png`: one evening's order built step by step (the worked example in `MODEL_EXPLAINED.md`)
+10. `10_safety_buffer_tradeoff.png`: units expired and shortage days as the safety buffer changes, vs monthly par
 
 ## Run
 ```
