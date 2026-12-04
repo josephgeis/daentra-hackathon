@@ -6,7 +6,7 @@ Web version with all ten charts: [`docs/`](docs/index.html) (published with GitH
 
 ## The problem
 
-Platelets last only 5–7 days from collection and usually reach the hospital with 2–4 days left. Order too many and they expire. Order too few and a bleeding patient waits for an emergency delivery. According to Mintz & Sanders (*Annals of Clinical and Laboratory Science*, 2020), about 16% of U.S. platelets expire before use under the standard five-day shelf life. Many blood banks keep a standing order (a "par level") that is reset about once a month. It does not know who is booked tomorrow, so it holds a large cushion, and much of that cushion expires.
+Platelets last only 5–7 days from collection and usually reach the hospital with 2–4 days left. Order too many and they expire. Order too few and a bleeding patient waits for an emergency delivery. According to Mintz & Sanders (*Annals of Clinical and Laboratory Science*, 2020)[^1], about 16% of U.S. platelets expire before use under the standard five-day shelf life. Many blood banks keep a standing order (a "par level") that is reset about once a month. It does not know who is booked tomorrow, so it holds a large cushion, and much of that cushion expires.
 
 ## The model
 
@@ -76,3 +76,7 @@ Most of the gain comes from updating the order daily. The appointment calendar t
 - **Rare surges**, such as a massive transfusion, can still cause shortages. The model plans for typical days.
 
 A real pilot would need a hospital's own history: daily units used, units used by booked patients, and units booked the evening before. The model would refit on that data and choose its coverage level on a held-out year.
+
+## References
+
+[^1]: Mintz & Sanders, *Annals of Clinical and Laboratory Science*, 2020. <https://pubmed.ncbi.nlm.nih.gov/32581035/>
