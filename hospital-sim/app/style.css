@@ -605,3 +605,38 @@ a.nav-item {
   display: grid;
   gap: 6px;
 }
+
+.platelet-lede {
+  max-width: 70ch;
+  margin-top: 10px;
+  color: var(--muted);
+}
+.platelet-sentence {
+  padding: 0 20px 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.platelet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.platelet-table th,
+.platelet-table td {
+  padding: 10px 20px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.platelet-table th {
+  font-weight: 600;
+}
+.platelet-table td:nth-child(2) {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.platelet-table td:last-child {
+  color: var(--muted);
+}

@@ -20,6 +20,29 @@ Run `corepack pnpm seed` to add fictional patients, a week of procedures, and re
 
 Deleting an appointment also deletes its supply requirements. Patients and supplies with dependent records are protected from deletion.
 
+## Platelet order
+
+The **Platelet order** page (`/platelet-order`, in the sidebar under Supplies) recommends tonight's platelet order for next-morning delivery. It runs the order model from `platelets/` (ported to TypeScript in `lib/platelet-model.ts`) on the platelet history recorded in this app:
+
+- Platelets are the supply described as `Platelets (apheresis unit)`.
+- Units booked for a day are the planned platelet units on that day's appointments. Booked units actually used are the actual units on non-emergency appointments that happened.
+- Emergency transfusions are recorded as appointments whose memo starts with `Emergency` (status unconfirmed, happened), with their units taken from inventory lots. Total use for a day is every platelet unit actually used that day.
+- Units on the shelf are the available units in platelet lots that expire after tonight.
+
+The page shows the order and how it was built: booked units × the hospital's use rate, plus expected emergency use (28-day average ending 2 days before, adjusted by weekday), plus a safety buffer, minus units on the shelf. There is no Sunday delivery, so a Friday-evening order covers Saturday and Sunday and a Saturday-evening order is 0. The safety buffer `z` can be changed on the page. The default, 2.1, kept shortages to about 2% of days in the simulation.
+
+The inventory table holds the current shelf, so units on the shelf are filled in only for the latest recorded evening. To replay an earlier evening, enter that evening's count.
+
+To load two years of the simulated 400-bed hospital (2023–2024):
+
+```sh
+corepack pnpm seed:platelets
+```
+
+The seed loads every booked platelet transfusion, each day's emergency use, and inventory lots from replaying the model's nightly orders (2–4 days of shelf life, oldest units used first, leftovers disposed on their expiration date, shortfalls covered by same-day STAT lots). Dates are not shifted. The last recorded day is 2024-12-30; bookings for 2024-12-31 are loaded but have not happened, so the page opens on that evening's decision. The seed checks that the history the app reads back matches the simulation exactly, and runs once per database.
+
+`tests/platelet-model.test.ts` checks the TypeScript model against `platelets/src/forecast.py`. Regenerate its fixture with `python platelets/src/export_parity_fixture.py` from the repository root.
+
 ## API
 
 The collection routes are `/api/patients`, `/api/appointments`, `/api/appointment_supplies`, `/api/inventory`, and `/api/supplies`. Use GET to list records and POST to create one. Append a record ID to read with GET, replace with PUT, or delete with DELETE. POST and PUT accept JSON. IDs are assigned by SQLite. Inventory accepts `units_disposed`. SQLite updates `units_used` when allocations change. Appointments accept `happened` (boolean or 0/1). Requirements calculate `actual_units_used` from `lot_ids` (a JSON object mapping lot IDs to nonnegative whole-unit quantities, for example `{"12": 3, "18": 1}`). When migrating earlier lot lists, a single lot inherits the recorded actual total. Multiple lots start at zero pending allocation, and the recorded actual total is preserved.

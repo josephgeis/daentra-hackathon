@@ -1,0 +1,260 @@
+import { Sidebar } from "@/components/sidebar";
+import { Button } from "@/components/ui/button";
+import { db } from "@/lib/db";
+import {
+  dailyHistory,
+  latestRecordedDay,
+  plateletDays,
+  plateletSupplyId,
+  unitsOnHand,
+  PLATELET_SUPPLY,
+} from "@/lib/platelet-history";
+import {
+  addDays,
+  DEFAULT_SAFETY_Z,
+  NO_DELIVERY_WEEKDAY,
+  recommendFromHistory,
+  weekday,
+} from "@/lib/platelet-model";
+
+export const dynamic = "force-dynamic";
+
+type Search = { date?: string; on_hand?: string; z?: string };
+const one = (v: string | string[] | undefined) =>
+  typeof v === "string" ? v : undefined;
+const isDate = (s: string | undefined): s is string =>
+  !!s &&
+  /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+  new Date(s + "T00:00:00Z").toISOString().startsWith(s);
+const longDate = (s: string) =>
+  new Date(s + "T12:00:00Z").toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+const fmt = (x: number) => x.toFixed(1);
+
+export default async function PlateletOrderPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<keyof Search, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const sql = db();
+  const supplyId = plateletSupplyId(sql);
+  const latest = supplyId ? latestRecordedDay(sql, supplyId) : undefined;
+
+  const frame = (body: React.ReactNode) => (
+    <div className="workspace">
+      <Sidebar active="platelets" />
+      <main className="main">
+        <header className="topbar">Workspace / Supplies</header>
+        <div className="content">
+          <h1>Platelet order</h1>
+          <p className="platelet-lede">
+            Tonight&apos;s recommended order for next-morning delivery: units
+            booked on the calendar, plus a forecast of emergency use, plus a
+            safety buffer, minus what is already on the shelf.
+          </p>
+          {body}
+        </div>
+      </main>
+    </div>
+  );
+
+  if (!supplyId || !latest)
+    return frame(
+      <p className="report-message" role="status">
+        No platelet use is recorded yet. Add the supply &ldquo;
+        {PLATELET_SUPPLY}&rdquo; and its usage, or run{" "}
+        <code>corepack pnpm seed:platelets</code> to load the simulated
+        hospital&apos;s history.
+      </p>,
+    );
+
+  const dateParam = one(params.date);
+  const date = isDate(dateParam) && dateParam <= latest ? dateParam : latest;
+  const zParam = Number(one(params.z));
+  const z =
+    one(params.z) && Number.isFinite(zParam) && zParam >= 0 && zParam <= 4
+      ? zParam
+      : DEFAULT_SAFETY_Z;
+  const onHandParam = one(params.on_hand);
+  const isLatest = date === latest;
+  // The inventory table holds today's shelf; for an earlier evening the count has to be entered.
+  const onHand =
+    onHandParam && /^\d+$/.test(onHandParam)
+      ? Number(onHandParam)
+      : isLatest
+        ? unitsOnHand(sql, supplyId, date)
+        : undefined;
+
+  const days = plateletDays(sql, supplyId);
+  const tomorrow = addDays(date, 1);
+  const covers =
+    weekday(tomorrow) === 5 ? [tomorrow, addDays(tomorrow, 1)] : [tomorrow];
+  const booked = Object.fromEntries(
+    covers.map((d) => [d, days.get(d)?.booked ?? 0]),
+  );
+  const bookedUnits = covers.reduce((n, d) => n + booked[d], 0);
+
+  let result: ReturnType<typeof recommendFromHistory> | undefined;
+  let problem: string | undefined;
+  try {
+    result = recommendFromHistory(
+      dailyHistory(days, date),
+      date,
+      onHand ?? 0,
+      booked,
+      z,
+    );
+  } catch (error) {
+    problem = (error as Error).message;
+  }
+  const rec = result?.recommendation;
+  const model = result?.model;
+  const noDelivery = weekday(tomorrow) === NO_DELIVERY_WEEKDAY;
+  const actual = covers.every((d) => d <= latest)
+    ? covers.reduce((n, d) => n + (days.get(d)?.total ?? 0), 0)
+    : undefined;
+
+  return frame(
+    <>
+      <form action="/platelet-order" className="report-filter">
+        <label>
+          Order evening
+          <input
+            type="date"
+            name="date"
+            max={latest}
+            required
+            defaultValue={date}
+          />
+        </label>
+        <label>
+          Units on the shelf
+          <input
+            type="number"
+            name="on_hand"
+            min={0}
+            step={1}
+            placeholder={isLatest ? undefined : "count"}
+            defaultValue={onHandParam ?? (isLatest ? onHand : undefined)}
+          />
+        </label>
+        <label>
+          Safety buffer (z)
+          <input
+            type="number"
+            name="z"
+            min={0}
+            max={4}
+            step={0.1}
+            defaultValue={z}
+          />
+        </label>
+        <Button type="submit">Recommend</Button>
+      </form>
+
+      {problem ? (
+        <p className="report-message" role="alert">
+          {problem}
+        </p>
+      ) : noDelivery || !rec || !model ? (
+        <p className="report-message" role="status">
+          No order on Saturday evening: there is no Sunday delivery, and
+          Friday&apos;s order already covered Saturday and Sunday.
+        </p>
+      ) : (
+        <>
+          <section className="metrics" aria-label="Recommendation">
+            <div className="metric">
+              <span className="metric-label">Order tonight</span>
+              <strong>
+                {onHand === undefined ? "—" : `${rec.order} units`}
+              </strong>
+            </div>
+            <div className="metric">
+              <span className="metric-label">
+                Expected use, {covers.length === 2 ? "Sat + Sun" : "tomorrow"}
+              </span>
+              <strong>{fmt(rec.expected_use)} units</strong>
+            </div>
+            <div className="metric">
+              <span className="metric-label">Stock to reach</span>
+              <strong>{fmt(rec.order_up_to)} units</strong>
+            </div>
+          </section>
+
+          <section className="grid-panel platelet-panel">
+            <div className="grid-toolbar">
+              <h2>Why: order for {covers.map(longDate).join(" and ")}</h2>
+            </div>
+            <p className="platelet-sentence">
+              {onHand === undefined
+                ? `Enter the units on the shelf that evening to get the order. Target stock: ${fmt(rec.order_up_to)} units.`
+                : `${bookedUnits} booked × ${Math.round(model.useRate * 100)}% used = ${fmt(rec.expected_booked)}, + ${fmt(rec.expected_emergency)} emergency + ${fmt(rec.safety_stock)} safety − ${onHand} on the shelf = order ${rec.order}`}
+            </p>
+            <table className="platelet-table">
+              <tbody>
+                <tr>
+                  <th scope="row">Units booked on the calendar</th>
+                  <td>{bookedUnits}</td>
+                  <td>{covers.map((d) => `${d}: ${booked[d]}`).join(", ")}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Booked units expected to be used</th>
+                  <td>{fmt(rec.expected_booked)}</td>
+                  <td>
+                    {Math.round(model.useRate * 100)}% of booked units were
+                    transfused in this hospital&apos;s history
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Expected emergency use</th>
+                  <td>{fmt(rec.expected_emergency)}</td>
+                  <td>
+                    Average of the 28 days ending 2 days before, adjusted for
+                    the day of the week
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Safety stock</th>
+                  <td>{fmt(rec.safety_stock)}</td>
+                  <td>
+                    z = {z} × the forecast&apos;s typical error
+                    {z === DEFAULT_SAFETY_Z
+                      ? " (the setting that kept shortages to about 2% of days)"
+                      : ""}
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Units on the shelf tonight</th>
+                  <td>{onHand ?? "—"}</td>
+                  <td>
+                    {onHandParam
+                      ? "Entered"
+                      : isLatest
+                        ? "Unexpired platelet lots in inventory"
+                        : "Enter the count for this evening"}
+                  </td>
+                </tr>
+                {actual !== undefined && (
+                  <tr>
+                    <th scope="row">Actually used (recorded)</th>
+                    <td>{actual}</td>
+                    <td>
+                      For checking a past evening; the model did not see it
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </section>
+        </>
+      )}
+    </>,
+  );
+}
