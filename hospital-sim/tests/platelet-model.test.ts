@@ -101,6 +101,53 @@ test("refuses a history with gaps", () => {
   assert.throws(() => new PlateletForecaster().fit(gappy), /missing days/);
 });
 
+test("each coverage level's label is its z's coverage, rounded", async () => {
+  const { COVERAGE_LEVELS, DEFAULT_COVERAGE, DEFAULT_SAFETY_Z } =
+    await import("../lib/platelet-model.ts");
+  // Standard normal CDF (Abramowitz & Stegun 7.1.26, error < 2e-7).
+  const phi = (z: number) => {
+    const t = 1 / (1 + 0.3275911 * (z / Math.SQRT2));
+    const poly =
+      t *
+      (0.254829592 +
+        t *
+          (-0.284496736 +
+            t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+    return 1 - 0.5 * poly * Math.exp(-(z * z) / 2);
+  };
+  for (const level of COVERAGE_LEVELS) {
+    const pct = 100 * phi(level.z);
+    const decimals = level.key.includes(".") ? 1 : 0;
+    assert.equal(
+      pct.toFixed(decimals),
+      level.key,
+      `${level.label}: z ${level.z} gives ${pct}%`,
+    );
+  }
+  const recommended = COVERAGE_LEVELS.find((c) => c.key === DEFAULT_COVERAGE);
+  assert.equal(recommended?.z, DEFAULT_SAFETY_Z);
+});
+
+test("coverage levels match platelets/src/forecast.py", async () => {
+  const { COVERAGE_LEVELS, DEFAULT_COVERAGE } =
+    await import("../lib/platelet-model.ts");
+  const py = readFileSync(
+    new URL("../../platelets/src/forecast.py", here),
+    "utf8",
+  );
+  const table = py.match(/^COVERAGE_LEVELS = (\{.*\})$/m);
+  const pyDefault = py.match(/^DEFAULT_COVERAGE = "(.*)"$/m);
+  assert.ok(
+    table && pyDefault,
+    "COVERAGE_LEVELS / DEFAULT_COVERAGE not found in forecast.py",
+  );
+  assert.deepEqual(
+    Object.fromEntries(COVERAGE_LEVELS.map((c) => [c.key, c.z])),
+    JSON.parse(table[1]),
+  );
+  assert.equal(DEFAULT_COVERAGE, pyDefault[1]);
+});
+
 test("forecast history distinguishes booked, canceled, emergency, and missing records", () => {
   using sql = new DatabaseSync(":memory:");
   sql.exec(`

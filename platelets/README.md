@@ -42,7 +42,7 @@ arrive with 2–4 days of shelf life left, oldest-first issuing, unmet demand = 
 A policy returns an order-up-to level; plug a model in with `forecast_column("your_forecast_col")`.
 
 First pass, kept for reference: these settings were picked on 2024 itself (least waste with shortages on ≤2% of
-days), so they are optimistic. The held-out results, with every buffer chosen on 2023 and scored on 2024, are in
+days), so they are optimistic. The held-out results, with every coverage level chosen on 2023 and scored on 2024, are in
 check 3 below and are the ones to quote. `outputs/baseline_frontier_test2024.csv` has the full curves:
 
 | Policy | Units ordered | Units expired | Waste % | Short units | Shortage days |
@@ -75,7 +75,7 @@ stand in for severe trauma and leave out falls, which ice increases. The flu est
 patient is constant.
 
 ### 2. Flu/weather effect-strength sweep (`src/sensitivity.py` → `outputs/sensitivity_summary.csv`)
-Units expired in 2024, mean of 3 seeds. Each policy's safety buffer was chosen on 2023 (least waste with
+Units expired in 2024, mean of 3 seeds. Each policy's coverage level was chosen on 2023 (least waste with
 shortages on ≤2% of days; models fit on 2016–2022), then locked and scored on 2024 (models refit on 2016–2023):
 
 | Flu/weather effect strength | Fixed par | Calendar + weekday avg | GBM, hospital data | GBM + flu & weather |
@@ -93,7 +93,7 @@ forecastable part (R² ≤ 0.07) comes mostly from recent census, not outside si
 
 ### 3. Booked-vs-used rate sweep (`src/calendar_sensitivity.py` → `outputs/calendar_sensitivity_summary.csv`)
 
-Units expired in 2024 / days with a shortage in 2024, mean of 3 seeds. Each policy's safety buffer was chosen
+Units expired in 2024 / days with a shortage in 2024, mean of 3 seeds. Each policy's coverage level was chosen
 on 2023 (least waste with shortages on ≤2% of days, about 7 days) and then locked, so 2024 was never used for
 tuning. % change is vs the **monthly par**, the realistic baseline:
 
@@ -105,12 +105,12 @@ tuning. % change is vs the **monthly par**, the realistic baseline:
 | pessimistic (~49%) | 274 / 8.0 | **168 / 12.0** | 112 / 13.3 (−33%) | 98 / 4.7 (−42%) | 58 / 5.7 (−65%) |
 | chaotic, 25% cancellations (~40%) | 339 / 4.7 | **218 / 5.0** | 244 / 5.0 (+12%) | 85 / 9.0 (−61%) | 65 / 9.7 (−70%) |
 
-Shortage days land a little either side of the ~7-day target because the buffers were set on a different year.
+Shortage days land a little either side of the ~7-day target because the coverage levels were set on a different year.
 In the default and Wales scenarios our forecast has about 3–4 more shortage days than the monthly par (8–9 vs 5);
 in the Parkland and pessimistic scenarios it has fewer. Quote both numbers together.
 
 "Monthly par" is what blood banks typically do: on the 1st of each month, reset the standing order to the
-last 28 days' average usage plus a safety buffer (buffer size swept, best setting kept). It uses past usage only.
+last 28 days' average usage plus safety stock (coverage level swept, best setting kept). It uses past usage only.
 
 Rate sources:
 - Wales "Where Do Platelets Go" audit (Welsh health boards): 70% of platelets ordered for a specific patient were
@@ -125,34 +125,52 @@ Rate sources:
 
 ### 4. What didn't help (`src/improvements.py` → `outputs/improvements_summary.csv`)
 In one 2024 run, half of our forecast's waste expired on Sundays (Saturday's delivery covers two days) and most
-shortages fell on Fridays. We tested whether reshaping the buffer fixes that. Each variant's settings were tuned
+shortages fell on Fridays. We tested whether reshaping the safety stock fixes that. Each variant's settings were tuned
 on 2023 and scored on 2024. The table averages all 5 booking scenarios × 3 seeds:
 
 | Variant | Units expired | Shortage days | Units short |
 |---|---|---|---|
-| **Current model** (one buffer) | **43.9** | **7.9** | **20.3** |
+| **Current model** (one coverage level) | **43.9** | **7.9** | **20.3** |
 | Shelf-life-aware stock counting | 43.9 | 7.9 | 20.3 |
 | Separate uncertainty per weekday | 45.8 | 9.2 | 25.5 |
-| Separate buffer for the Saturday delivery | 41.5 | 8.5 | 24.5 |
+| Separate coverage level for the Saturday delivery | 41.5 | 8.5 | 24.5 |
 | All three combined | 35.7 | 9.2 | 28.3 |
 
 - **Shelf-life-aware counting** (units expiring after Saturday don't count toward Sunday) changed nothing.
   Such units almost never outnumber Saturday's expected use.
 - **Per-weekday uncertainty** made things worse: about 52 days per weekday is too few to estimate 7 spreads.
-- **A separate Saturday buffer** moves the best reachable point on 2024's own curve by about 17% (37 vs 45
+- **A separate Saturday coverage level** moves the best reachable point on 2024's own curve by about 17% (37 vs 45
   units expired at ≤2% shortage days), but tuning on 2023 captures only 5% of that, with a few more units
   short. That is within seed noise.
 - **All three combined** cuts waste 19% but adds 40% more units short: a move along the trade-off curve, not
   a better curve.
 
-The single-buffer model is close to the limit set by random daily demand. Further gains would more likely come
+The single-coverage-level model is close to the limit set by random daily demand. Further gains would more likely come
 from operations the simulator doesn't model: fresher units on Saturday deliveries, passing near-expiry units to
 a larger hospital, or an emergency same-day top-up.
+
+**Ordering two days ahead** (`src/two_day.py` → `outputs/two_day_summary.csv`). Each evening's order covers
+tomorrow *and* the day after (a Friday order covers Saturday to Monday), still with daily deliveries. Mean of 5
+booking scenarios × 3 seeds:
+
+| | 1 day (current) | 2 days ahead |
+|---|---|---|
+| Tuned on 2023, scored on 2024: units expired / shortage days / units short | 43.9 / 7.9 / 20.3 | 42.5 / 8.2 / 24.4 |
+| Least waste on 2024 with shortages on ≤3 days | 69 | 97 |
+| … ≤5 days | 57 | 66 |
+| … ≤7 days | 45 | 51 |
+| … ≤10 days | 37 | 35 |
+
+At the 2% target it ties: tuning gives the two-day policy a negative safety stock that cancels most of the
+extra day. For fewer shortages it costs 15–41% more waste. Units arrive with only 2–4 days of life, so stock
+bought a day early is older when used; tomorrow's order covers the day after anyway; and day-two demand is
+harder to forecast. With daily deliveries, a higher coverage level on tomorrow's order is the cheaper way to cut
+shortages (chart 10). Ordering further ahead is only needed where deliveries are less frequent.
 
 ### What holds up
 1. **Against a realistic, monthly-retuned par level, the calendar-based forecast cuts expired platelets by
    77–88%** under realistic booking rates, 65% in the pessimistic scenario and 70% when a quarter of bookings
-   cancel. Every buffer was tuned on 2023 and tested on 2024. Shortage days stay near the 2% target for every
+   cancel. Every coverage level was tuned on 2023 and tested on 2024. Shortage days stay near the 2% target for every
    policy, though in the default scenario ours has about 8 against the monthly par's 5. A never-changing fixed
    par is a weak strawman (264–339 units); the monthly par (168–218) is the comparison to quote.
 2. **Most of that gain comes from updating daily to a weekday pattern that tracks the recent level** (−42% to
@@ -160,20 +178,20 @@ a larger hospital, or an emergency same-day top-up.
    reliable.
 3. **Flu and weather forecasting is not worth it at this scale.** This conclusion holds across every effect size
    tested, including ones tilted in its favour, so it doesn't depend on the made-up numbers.
-4. **Reshaping the buffer doesn't beat the single buffer** (check 4): the model is close to the limit set by
+4. **Reshaping the safety stock doesn't beat a single coverage level** (check 4): the model is close to the limit set by
    random daily demand.
 
 ## Figures (`src/make_figures.py` → `outputs/figures/`)
 1. `1_headline_units_expired.png`: units expired by policy, with the % change vs monthly par
 2. `2_by_booking_scenario.png`: the same comparison under each booked-vs-used scenario
-3. `3_waste_vs_shortage_tradeoff.png`: waste-vs-shortage curve for each policy as its safety buffer varies
+3. `3_waste_vs_shortage_tradeoff.png`: waste-vs-shortage curve for each policy as its coverage level varies
 4. `4_cumulative_waste_2024.png`: running total of expired units through the year
 5. `5_stock_vs_demand_zoom.png`: six weeks of daily stock vs usage, monthly par vs our forecast
 6. `6_flu_weather_no_gain.png`: flu/weather ML adds nothing across effect strengths
 7. `7_waste_and_shortage_rates.png`: % of ordered units wasted and % of days with a shortage, by booking scenario
-8. `8_what_didnt_help.png`: buffer-shape experiments, waste and shortages side by side
+8. `8_what_didnt_help.png`: safety-stock-shape experiments, waste and shortages side by side
 9. `9_how_the_order_is_built.png`: one evening's order built step by step (the worked example in `MODEL_EXPLAINED.md`)
-10. `10_safety_buffer_tradeoff.png`: units expired and shortage days as the safety buffer changes, vs monthly par
+10. `10_coverage_level_tradeoff.png`: units expired and shortage days at each coverage level, vs monthly par
 
 ## Run
 ```
@@ -185,7 +203,8 @@ python platelets/src/calibrate_real.py        # real effect sizes -> outputs/rea
 python platelets/src/sensitivity.py           # flu/weather sweep (~12 min)
 python platelets/src/calendar_sensitivity.py  # booked-vs-used sweep (~3 min)
 python platelets/src/make_figures.py          # charts -> outputs/figures (~20 s)
-python platelets/src/improvements.py          # buffer-shape experiments (~10 min)
+python platelets/src/improvements.py          # safety-stock-shape experiments (~10 min)
+python platelets/src/two_day.py               # ordering two days ahead (~3 min)
 ```
 
 ## Not used: MIMIC-IV demo

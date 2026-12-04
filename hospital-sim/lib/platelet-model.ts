@@ -15,6 +15,20 @@ export const LAG = 2;
 export const NO_DELIVERY_WEEKDAY = 6; // Sunday, with Monday = 0 as in pandas
 export const DEFAULT_SAFETY_Z = 2.1;
 
+// Coverage level: the planned chance that the stock covers the day's use, P(demand <= expected + z x sd)
+// under a normal approximation. Users pick a coverage level; the model works with its z. Each z below is
+// chosen so the label is its coverage rounded (e.g. z 2.1 -> 98.2%, shown as 98%). platelets/src/forecast.py
+// has the same table (COVERAGE_LEVELS); tests/platelet-model.test.ts fails if the two drift apart.
+export const COVERAGE_LEVELS = [
+  { key: "90", label: "90%", z: 1.3 },
+  { key: "95", label: "95%", z: 1.65 },
+  { key: "98", label: "98% (recommended)", z: DEFAULT_SAFETY_Z },
+  { key: "99", label: "99%", z: 2.35 },
+  { key: "99.5", label: "99.5%", z: 2.6 },
+  { key: "99.9", label: "99.9%", z: 3.1 },
+] as const;
+export const DEFAULT_COVERAGE = "98";
+
 export type HistoryDay = {
   date: string; // YYYY-MM-DD
   units_total: number;
@@ -30,6 +44,7 @@ export type Recommendation = {
   expected_emergency: number;
   safety_stock: number;
   order_up_to: number;
+  target_stock: number;
   on_hand: number;
   note?: string;
 };
@@ -187,6 +202,7 @@ export class PlateletForecaster {
       expected_emergency: 0,
       safety_stock: 0,
       order_up_to: 0,
+      target_stock: 0,
       on_hand: onHand,
     };
     if (weekday(tomorrow) === NO_DELIVERY_WEEKDAY)
@@ -212,6 +228,7 @@ export class PlateletForecaster {
       ),
       safety_stock: round1(this.safetyZ * sd),
       order_up_to: round1(target),
+      target_stock: Math.ceil(target),
       on_hand: onHand,
     };
   }

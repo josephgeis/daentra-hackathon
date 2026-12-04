@@ -46,7 +46,7 @@ main{padding:clamp(20px,3vw,40px) max(5vw,16px) 64px}
 <body>
 <header class="strip"><div class="wrap">
   <h1>Ordering platelets from a daily forecast cuts waste about 85%</h1>
-  <p>We compared our forecast (a daily weekday pattern plus the appointment calendar) with the ways a blood bank sets standing orders today, in a simulated 400-bed hospital calibrated to published data. Each policy's safety buffer was set on 2023 to keep shortages to about 2% of days, then locked and tested on 2024.</p>
+  <p>We compared our forecast (a daily weekday pattern plus the appointment calendar) with the ways a blood bank sets standing orders today, in a simulated 400-bed hospital calibrated to published data. Each policy's coverage level was set on 2023 to keep shortages to about 2% of days, then locked and tested on 2024.</p>
   <div class="kf">
     <div><b>27 units</b><span>expired in 2024 with our forecast</span></div>
     <div><b>199 units</b><span>with a monthly par (typical practice)</span></div>
@@ -56,7 +56,7 @@ main{padding:clamp(20px,3vw,40px) max(5vw,16px) 64px}
 <nav><div class="scroll">
   <a href="#headline">1 Headline</a><a href="#scenarios">2 Scenarios</a><a href="#tradeoff">3 Trade-off</a>
   <a href="#cumulative">4 Through the year</a><a href="#zoom">5 Six weeks up close</a><a href="#flu">6 Flu and weather</a>
-  <a href="#rates">7 Waste and shortage rates</a><a href="#didnt-help">8 What didn't help</a><a href="#example">9 One order, step by step</a><a href="#buffer">10 Safety buffer</a>
+  <a href="#rates">7 Waste and shortage rates</a><a href="#didnt-help">8 What didn't help</a><a href="#example">9 One order, step by step</a><a href="#coverage">10 Coverage level</a>
 </div></nav>
 <main>
   <section class="ex" id="headline"><header><span class="n">Exhibit 1</span><h2>Waste by ordering policy</h2></header>
@@ -66,7 +66,7 @@ main{padding:clamp(20px,3vw,40px) max(5vw,16px) 64px}
     <p>The same comparison under five booked-versus-used scenarios, anchored to the Wales platelet audit and Parkland infusion no-show data.</p>
     <figure><img src="2_by_booking_scenario.png" alt="Five panels of bars, one per booking scenario. Units expired in 2024, our forecast versus monthly par: default 27 vs 199 (−86%), Wales audit rates 23 vs 200 (−88%), Parkland no-shows 46 vs 202 (−77%), pessimistic 58 vs 168 (−65%), 25% cancellations 65 vs 218 (−70%)."></figure></section>
   <section class="ex" id="tradeoff"><header><span class="n">Exhibit 3</span><h2>Lower waste at every shortage level</h2></header>
-    <p>Each line sweeps one policy's safety buffer. Bottom-left is better, and big dots mark the setting each policy chose on 2023. This chart shows one simulated year (run 1 of 3): monthly par wastes 159 units here, against 199 averaged over all 3 runs in Exhibit 1.</p>
+    <p>Each line sweeps one policy's coverage level. Bottom-left is better, and big dots mark the setting each policy chose on 2023. This chart shows one simulated year (run 1 of 3): monthly par wastes 159 units here, against 199 averaged over all 3 runs in Exhibit 1.</p>
     <figure><img src="3_waste_vs_shortage_tradeoff.png" alt="Waste versus shortage-day curves. Our forecast's curve lies closest to the origin; at the settings chosen on 2023 it expires 28 units versus 159 for monthly par in this run."></figure></section>
   <section class="ex" id="cumulative"><header><span class="n">Exhibit 4</span><h2>Waste through the year</h2></header>
     <p>Running total of expired units in 2024. Par levels keep adding waste; the forecast stays nearly flat. Same single run as Exhibit 3 (monthly par 159, ours 28; the 3-run averages are 199 and 27).</p>
@@ -80,15 +80,15 @@ main{padding:clamp(20px,3vw,40px) max(5vw,16px) 64px}
   <section class="ex" id="rates"><header><span class="n">Exhibit 7</span><h2>Waste and shortages as rates</h2></header>
     <p>Our forecast lets 0.5–2.0% of ordered units expire, against 4.4–6.3% for the monthly par. Both run short on 1.4–3.3% of days; ours has more shortage days in the default and Wales scenarios and fewer in the Parkland and pessimistic ones.</p>
     <figure><img src="7_waste_and_shortage_rates.png" alt="Two panels by booking scenario, monthly par versus our forecast. Percent of ordered units expired: default 4.7 vs 0.7, Wales 4.5 vs 0.5, Parkland 4.9 vs 1.2, pessimistic 4.4 vs 1.6, 25% cancellations 6.3 vs 2.0. Percent of days with a shortage: default 1.5 vs 2.3, Wales 1.5 vs 2.5, Parkland 2.9 vs 1.9, pessimistic 3.3 vs 1.5, 25% cancellations 1.4 vs 2.6."></figure></section>
-  <section class="ex" id="didnt-help"><header><span class="n">Exhibit 8</span><h2>Reshaping the safety buffer doesn't beat the simple model</h2></header>
-    <p>Five variants of the buffer, each tuned on 2023 and scored on 2024. The ones that cut waste do it by running short more often.</p>
-    <figure><img src="8_what_didnt_help.png" alt="Units expired and units short in 2024, mean of 5 scenarios and 3 seeds. Current model 43.9 expired, 20.3 short, 7.9 shortage days. Separate uncertainty per weekday 45.8 and 25.5. Shelf-life-aware stock count 43.9 and 20.3. Separate Saturday buffer 41.5 and 24.5. Saturday buffer plus shelf-life 41.5 and 24.5. All three combined 35.7 expired but 28.3 short and 9.2 shortage days."></figure></section>
+  <section class="ex" id="didnt-help"><header><span class="n">Exhibit 8</span><h2>Reshaping the safety stock doesn't beat the simple model</h2></header>
+    <p>Five variants of the safety stock, each tuned on 2023 and scored on 2024. The ones that cut waste do it by running short more often.</p>
+    <figure><img src="8_what_didnt_help.png" alt="Units expired and units short in 2024, mean of 5 scenarios and 3 seeds. Current model 43.9 expired, 20.3 short, 7.9 shortage days. Separate uncertainty per weekday 45.8 and 25.5. Shelf-life-aware stock count 43.9 and 20.3. Separate Saturday coverage level 41.5 and 24.5. Saturday level plus shelf-life 41.5 and 24.5. All three combined 35.7 expired but 28.3 short and 9.2 shortage days."></figure></section>
   <section class="ex" id="example"><header><span class="n">Exhibit 9</span><h2>One evening's order, step by step</h2></header>
     <p>The model's output for Tuesday evening, June 11 2024: 14 units booked for tomorrow and 7 on the shelf.</p>
     <figure><img src="9_how_the_order_is_built.png" alt="Waterfall chart: booked 14 units times 65% used adds 9.1, emergency use adds 7.7, safety stock adds 9.7 for a target of 26.5, minus 7 already on the shelf gives an order of 20 units."></figure></section>
-  <section class="ex" id="buffer"><header><span class="n">Exhibit 10</span><h2>What the safety-buffer setting does</h2></header>
-    <p>The safety buffer is the one setting left to the hospital: how much shortage risk it accepts. Raising it trades waste for fewer shortages. The recommended 2.1 was chosen on 2023; from about 2.5 upward the model wastes less and runs short less often than a monthly par.</p>
-    <figure><img src="10_safety_buffer_tradeoff.png" alt="Two stacked line charts against the safety buffer from 1.0 to 3.5, mean of 3 simulated years in 2024. Units expired rise from 13 at 1.5 to 28 at the recommended 2.1, 53 at 2.5 and 92 at 3.0, all below the monthly par's 199. Shortage days fall from 20 at 1.5 to 9.3 at 2.1, 5.0 at 2.5 and 2.7 at 3.0, against 5.3 for the monthly par."></figure></section>
+  <section class="ex" id="coverage"><header><span class="n">Exhibit 10</span><h2>What the coverage level does</h2></header>
+    <p>The coverage level is the one setting left to the hospital: the planned chance that the stock covers a day's use, which sets how much shortage risk it accepts. Raising it trades waste for fewer shortages. The recommended 98% was chosen on 2023; from about 99.4% upward the model wastes less and runs short less often than a monthly par.</p>
+    <figure><img src="10_coverage_level_tradeoff.png" alt="Two stacked line charts against the coverage level from 84% to 99.9%, mean of 3 simulated years in 2024. Units expired rise from 11 at 95% to 28 at the recommended 98%, 60 at 99.5% and 100 at 99.9%, all below the monthly par's 199. Shortage days fall from 15.7 at 95% to 9.3 at 98%, 4.3 at 99.5% and 2.7 at 99.9%, against 5.3 for the monthly par."></figure></section>
   <p class="note">All hospital data is simulated. Real inputs: Utah flu activity, Salt Lake City weather, national blood utilization survey volumes, and effect sizes estimated from NHTSA fatal-crash and HHS hospital-capacity data. Results show what the method does in simulation; they are not measured savings at a real hospital.</p>
 </main>
 </body>

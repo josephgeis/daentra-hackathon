@@ -8,7 +8,7 @@
 //     (completed bookings use their final happened/canceled status, including visits with zero use)
 //   * each day's emergency platelet use from daily_demand.csv as "Emergency: ..." appointments, one per
 //     category with use that day (emergency = 1, status = happened)
-//   * inventory lots: each evening's order is the platelet model's recommendation (safety z 2.1, fit nightly
+//   * inventory lots: each evening's order is the platelet model's recommendation (98% coverage, z 2.1, fit nightly
 //     on the history up to that evening), delivered next morning (none on Sunday) in lots of 2-4 days of
 //     shelf life. Units are issued oldest-first; leftovers are recorded as disposed on their expiration
 //     date. A shortfall is covered by a same-day STAT lot.

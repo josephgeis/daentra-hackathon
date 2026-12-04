@@ -2,7 +2,7 @@
 
 A tool that tells a hospital blood bank how many platelet units to order each evening. It combines two things the
 blood bank already has: the **transfusion appointment calendar** (who is booked for tomorrow) and a **daily
-forecast of emergency use** (trauma, ICU, bleeding), plus a safety buffer.
+forecast of emergency use** (trauma, ICU, bleeding), plus safety stock sized by a **coverage level** the hospital chooses (recommended: 98%).
 
 ## Why it matters
 
@@ -14,7 +14,7 @@ and much of that cushion expires.
 
 ## Results (simulated)
 
-Simulated 400-bed hospital, test year 2024, mean of 3 simulation seeds. Every policy's safety buffer was chosen on
+Simulated 400-bed hospital, test year 2024, mean of 3 simulation seeds. Every policy's coverage level was chosen on
 2023 (least waste with shortages on at most 2% of days) and then locked, so 2024 was never used for tuning.
 The comparisons below and the archived charts use the original nearest-unit rounding. The current
 recommender rounds up to the next whole unit, with a separate replay in [the model usage guide](platelets/USAGE.md#how-well-it-does-simulated).
@@ -47,11 +47,12 @@ Read these with the caveats:
    the wrong way round; every result was rerun across these effect sizes.
 3. **Booked-vs-used rates swept across published values**: the Wales "Where Do Platelets Go" audit and Parkland
    Health infusion no-shows, plus pessimistic and 25%-cancellation stress tests.
-4. **Held-out tuning.** Models fit on 2016–2022, buffers chosen on 2023, then refit on 2016–2023 and tested on 2024.
+4. **Held-out tuning.** Models fit on 2016–2022, coverage levels chosen on 2023, then refit on 2016–2023 and tested on 2024.
 5. **Flu and weather were tested and dropped.** Machine-learning models with flu and weather never beat the simple
    weekday average, even at twice the original effect sizes.
-6. **What didn't help.** A separate Saturday buffer, per-weekday uncertainty and shelf-life-aware stock counting
-   did not beat the single buffer. The model is close to the limit set by random daily demand.
+6. **What didn't help.** A separate Saturday coverage level, per-weekday uncertainty and shelf-life-aware stock counting
+   did not beat a single coverage level, and ordering two days ahead cost more waste for the same shortages.
+   The model is close to the limit set by random daily demand.
 
 Full methods, tables and sources: [`platelets/README.md`](platelets/README.md).
 
