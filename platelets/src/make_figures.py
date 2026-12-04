@@ -1,7 +1,8 @@
 """Figures comparing our ordering forecast with the simulated baselines.
 
-Reads outputs/calendar_sensitivity_runs.csv and outputs/sensitivity_runs.csv, and re-runs one simulated year
-(default assumptions, main seed) for the trade-off curve and the day-by-day plots.
+Reads outputs/calendar_sensitivity_runs.csv, outputs/sensitivity_runs.csv and outputs/improvements_runs.csv,
+re-runs one simulated year (default assumptions, main seed) for the trade-off curve and the day-by-day plots,
+and calls forecast.py for the worked order example.
 Writes PNGs to outputs/figures/.
 
 Encoding: our forecast is the one saturated blue; the no-calendar daily forecast (half of our method) is light
@@ -83,7 +84,8 @@ def fig_headline(runs):
     ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
     fig.subplots_adjust(left=0.27, top=0.84)
-    titles(fig, "Our forecast wastes 86% fewer platelets than a monthly par level",
+    cut = 100 * (1 - d.loc[ORDER[-1], "mean"] / base)
+    titles(fig, f"Our forecast wastes {cut:.0f}% fewer platelets than a monthly par level",
            "Units expired in 2024, with each policy's shortage days. Buffers were set on 2023, aiming for "
            "≤2% shortage days (about 7).\nThin line = range across 3 seeds.")
     save(fig, "1_headline_units_expired.png")
@@ -273,12 +275,153 @@ def fig_flu(sens):
     save(fig, "6_flu_weather_no_gain.png")
 
 
+# ------------------------------------------------------------------ 7. waste % and shortage % by scenario
+SCEN_NICE = {"as written": "Default (65% of bookings used)", "Wales audit (~77% used)": "Wales audit rates (~74%)",
+             "Parkland no-shows (16% outpt)": "Parkland no-shows (63%)",
+             "pessimistic (~50% used)": "Pessimistic (~49%)", "chaotic (25% cancel)": "25% cancellations (~40%)"}
+
+
+def fig_rates(runs):
+    sel = ["monthly par (realistic)", "calendar + weekday average"]
+    r = runs[runs.policy.isin(sel)].copy()
+    r["short_pct"] = 100 * r.shortage_days / 366
+    m = r.groupby(["scenario", "policy"])[["waste_pct", "short_pct", "shortage_days"]].mean()
+    scen = list(CS.SCENARIOS)
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), sharey=True)
+    y = np.arange(len(scen))[::-1]
+    h = 0.36
+    for ax, col_name, xlab in [(axes[0], "waste_pct", "% of ordered units that expired"),
+                               (axes[1], "short_pct", "% of days with a shortage")]:
+        vmax = m[col_name].max()
+        for k, p in enumerate(sel):
+            label, col = POL[p]
+            vals = [m.loc[(sc, p), col_name] for sc in scen]
+            yy = y + (h / 2 if k == 0 else -h / 2)
+            ax.barh(yy, vals, height=h, color=col, edgecolor="white", linewidth=1.5)
+            for yi, v, sc in zip(yy, vals, scen):
+                txt = f"{v:.1f}%"
+                if col_name == "short_pct":
+                    txt += f"  ({m.loc[(sc, p), 'shortage_days']:.1f} days)"
+                ax.text(v + vmax * 0.02, yi, txt, va="center", fontsize=9.5, zorder=5,
+                        fontweight="bold" if k == 1 else "normal",
+                        bbox=dict(facecolor="white", edgecolor="none", pad=1))
+        ax.set_xlim(0, vmax * (1.45 if col_name == "short_pct" else 1.25))
+        ax.set_xlabel(xlab)
+        ax.xaxis.grid(True, color=GRID)
+        ax.set_axisbelow(True)
+        ax.tick_params(axis="y", length=0)
+    axes[1].axvline(2, color=TEXT2, lw=1, ls=(0, (4, 3)), zorder=1)
+    axes[1].text(2.05, y[0] + 0.62, "2% target", color=TEXT2, fontsize=9)
+    axes[0].set_yticks(y, [SCEN_NICE[sc] for sc in scen])
+    axes[0].set_title("Waste", loc="left", fontsize=12, fontweight="bold")
+    axes[1].set_title("Shortages", loc="left", fontsize=12, fontweight="bold")
+    handles = [plt.Rectangle((0, 0), 1, 1, color=POL[p][1]) for p in sel]
+    fig.legend(handles, [POL[p][0] for p in sel], loc="upper left", ncol=2, frameon=False,
+               bbox_to_anchor=(0.0, 0.93), fontsize=10)
+    fig.subplots_adjust(top=0.78, wspace=0.08, left=0.2)
+    lo_w, hi_w = m.xs(sel[1], level="policy").waste_pct.agg(["min", "max"])
+    lo_p, hi_p = m.xs(sel[0], level="policy").waste_pct.agg(["min", "max"])
+    lo_s, hi_s = m.short_pct.min(), m.short_pct.max()
+    titles(fig, f"Our forecast wastes {lo_w:.1f}–{hi_w:.1f}% of what it orders; a monthly par wastes "
+                f"{lo_p:.1f}–{hi_p:.1f}%",
+           f"Both run short on {lo_s:.1f}–{hi_s:.1f}% of days. Ours has more shortage days in the default and Wales "
+           "scenarios,\nand fewer in the Parkland and pessimistic ones. Percentages are means of 3 seeds.")
+    save(fig, "7_waste_and_shortage_rates.png")
+
+
+# ------------------------------------------------------------------ 8. buffer-shape experiments
+IMP_NICE = {"current": "Current model (one buffer)", "weekday sd": "Separate uncertainty per weekday",
+            "shelf-life aware": "Shelf-life-aware stock count", "Saturday buffer": "Separate Saturday buffer",
+            "Saturday + shelf": "Saturday buffer + shelf-life", "all three": "All three combined"}
+
+
+def fig_improvements(imp):
+    m = imp.groupby("variant", sort=False)[["units_expired", "short_units", "shortage_days"]].mean()
+    m = m.reindex(list(IMP_NICE))
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.4), sharey=True)
+    y = np.arange(len(m))[::-1]
+    cols = ["#1b64be" if v == "current" else "#8c8c8c" for v in m.index]
+    for ax, col_name, xlab in [(axes[0], "units_expired", "Units expired in 2024"),
+                               (axes[1], "short_units", "Units short in 2024")]:
+        vals = m[col_name].values
+        ax.barh(y, vals, height=0.62, color=cols, edgecolor="white", linewidth=2)
+        base = m.loc["current", col_name]
+        for yi, v, var in zip(y, vals, m.index):
+            txt = f"{v:.1f}"
+            if var != "current":
+                txt += f"  ({100 * (v / base - 1):+.0f}%)".replace("-", "−")
+            if col_name == "short_units":
+                txt += f"  · {m.loc[var, 'shortage_days']:.1f} shortage days"
+            ax.text(v + vals.max() * 0.02, yi, txt, va="center", fontsize=9.5,
+                    fontweight="bold" if var == "current" else "normal")
+        ax.set_xlim(0, vals.max() * (1.9 if col_name == "short_units" else 1.4))
+        ax.set_xlabel(xlab)
+        ax.xaxis.grid(True, color=GRID)
+        ax.set_axisbelow(True)
+        ax.tick_params(axis="y", length=0)
+    axes[0].set_yticks(y, [IMP_NICE[v] for v in m.index])
+    axes[0].set_title("Waste", loc="left", fontsize=12, fontweight="bold")
+    axes[1].set_title("Shortages", loc="left", fontsize=12, fontweight="bold")
+    fig.subplots_adjust(top=0.8, wspace=0.08, left=0.2)
+    titles(fig, "Reshaping the safety buffer doesn't beat the simple model",
+           "Variants that cut waste do it by running short more often: a move along the trade-off, not a better "
+           "model.\nMean of 5 booking scenarios × 3 seeds; every setting chosen on 2023 and scored on 2024.",
+           foot="Simulated 400-bed hospital, test year 2024, mean of 5 booking scenarios × 3 simulation seeds. "
+                "Source: outputs/improvements_summary.csv (src/improvements.py).")
+    save(fig, "8_what_didnt_help.png")
+
+
+# ------------------------------------------------------------------ 9. worked example of one order
+def fig_order_example(day="2024-06-11", on_hand=7, booked=14):
+    import forecast as F
+    hist = F.simulated_history()
+    hist = hist[pd.to_datetime(hist.date) <= day]
+    model = F.PlateletForecaster().fit(hist)
+    rec = model.recommend_order(hist, day, on_hand, {pd.Timestamp(day) + pd.Timedelta(days=1): booked})
+    sched = model.use_rate * booked
+    emerg = rec["expected_use"] - sched
+    steps = [(f"Booked:\n{booked} units\n× {model.use_rate:.0%} used", sched, "#1b64be"),
+             ("Emergency:\n28-day level\n× weekday factor", emerg, "#84b9f3"),
+             (f"Safety stock:\n{model.safety_z} × spread", rec["safety_stock"], "#bfd8f7"),
+             ("Already on\nthe shelf", -on_hand, "#8c8c8c")]
+    fig, ax = plt.subplots(figsize=(10, 4.8))
+    run = 0.0
+    for i, (lab, v, col) in enumerate(steps):
+        lo, hi = (run, run + v) if v >= 0 else (run + v, run)
+        ax.bar(i, hi - lo, bottom=lo, width=0.62, color=col, edgecolor="white", linewidth=2)
+        ax.text(i, hi + 0.5, f"{v:+.1f}".replace("-", "−"), ha="center", va="bottom", fontsize=11)
+        if i < len(steps) - 1:
+            ax.plot([i + 0.31, i + 0.69], [run + v, run + v], color=TEXT2, lw=1)
+        run += v
+    ax.bar(len(steps), rec["order"], width=0.62, color="#4d4d4d", edgecolor="white", linewidth=2)
+    ax.text(len(steps), rec["order"] + 0.5, f"{rec['order']}", ha="center", va="bottom", fontsize=12,
+            fontweight="bold")
+    ax.set_xticks(range(len(steps) + 1), [s[0] for s in steps] + ["Order tonight\n(rounded)"], fontsize=10)
+    ax.tick_params(axis="x", length=0)
+    ax.set_ylabel("Platelet units")
+    ax.set_ylim(0, (sched + emerg + rec["safety_stock"]) * 1.15)
+    ax.yaxis.grid(True, color=GRID)
+    ax.set_axisbelow(True)
+    fig.subplots_adjust(top=0.82)
+    wd = pd.Timestamp(day).day_name()
+    titles(fig, f"How one evening's order is built: {booked} booked, {on_hand} on the shelf, order {rec['order']}",
+           f"{wd} evening, {pd.Timestamp(day):%b %d %Y}, ordering for next-morning delivery. Expected use "
+           f"{rec['expected_use']:.1f} + safety {rec['safety_stock']:.1f} = target {rec['order_up_to']:.1f}; "
+           f"minus {on_hand} on the shelf.",
+           foot="Output of platelets/src/forecast.py on the simulated hospital's history up to that evening "
+                "(the --demo example in USAGE.md and MODEL_EXPLAINED.md).")
+    save(fig, "9_how_the_order_is_built.png")
+
+
 def main():
     runs = pd.read_csv(OUT / "calendar_sensitivity_runs.csv")
     sens = pd.read_csv(OUT / "sensitivity_runs.csv")
     fig_headline(runs)
     fig_scenarios(runs)
     fig_flu(sens)
+    fig_rates(runs)
+    fig_improvements(pd.read_csv(OUT / "improvements_runs.csv"))
+    fig_order_example()
     f, fronts, chosen, logs = one_year()
     fig_frontier(fronts, chosen)
     fig_cumulative(logs)
