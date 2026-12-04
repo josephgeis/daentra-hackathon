@@ -1,0 +1,9 @@
+**
+!hospital-sim/**
+!platelets/data/sim/*.csv
+hospital-sim/.next
+hospital-sim/node_modules
+hospital-sim/*.tsbuildinfo
+hospital-sim/next-env.d.ts
+hospital-sim/.env*
+hospital-sim/data
