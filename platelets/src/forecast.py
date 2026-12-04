@@ -29,13 +29,25 @@ import argparse
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from statistics import NormalDist
 
 import numpy as np
 import pandas as pd
 
 LEVEL_DAYS, LAG = 28, 2          # emergency level = mean of the 28 days ending 2 days before the target day
 NO_DELIVERY_WEEKDAY = 6          # Sunday
-DEFAULT_SAFETY_Z = 2.1           # least-waste buffer with shortages <= 2% of days, chosen on 2023 (simulated hospital)
+DEFAULT_SAFETY_Z = 2.1           # least-waste setting with shortages <= 2% of days, chosen on 2023 (simulated hospital)
+
+
+def z_to_coverage(z):
+    """Coverage level (%) for a safety z: the planned chance that stock covers the day's use, under a normal
+    approximation. The default z 2.1 is 98.2% coverage, shown to users as 98%."""
+    return 100 * NormalDist().cdf(z)
+
+
+def coverage_to_z(coverage_pct):
+    """Safety z for a coverage level in percent, e.g. 99 -> 2.33."""
+    return NormalDist().inv_cdf(coverage_pct / 100)
 
 
 def _prep(history):
@@ -163,15 +175,20 @@ def main():
     ap.add_argument("--on-hand", type=int, default=0, help="usable units on the shelf tonight")
     ap.add_argument("--booked", type=float, nargs="+", default=[0],
                     help="units booked for tomorrow (and Sunday, if tomorrow is Saturday)")
-    ap.add_argument("--safety-z", type=float, default=DEFAULT_SAFETY_Z)
+    ap.add_argument("--coverage", type=float,
+                    help="coverage level in percent, e.g. 99 (default: 98, the recommended setting)")
+    ap.add_argument("--safety-z", type=float, default=DEFAULT_SAFETY_Z,
+                    help="advanced: the z behind the coverage level (default 2.1 = 98%% coverage)")
     ap.add_argument("--demo", action="store_true", help="use the simulated hospital's history")
     a = ap.parse_args()
     hist = simulated_history() if a.demo or not a.history else pd.read_csv(a.history)
     t = pd.Timestamp(a.date) if a.date else pd.to_datetime(hist.date).max()
     hist = hist[pd.to_datetime(hist.date) <= t]
-    model = PlateletForecaster(safety_z=a.safety_z).fit(hist)
+    z = coverage_to_z(a.coverage) if a.coverage else a.safety_z
+    model = PlateletForecaster(safety_z=z).fit(hist)
     days = [t + pd.Timedelta(days=k + 1) for k in range(len(a.booked))]
     rec = model.recommend_order(hist, t, a.on_hand, dict(zip(days, a.booked)))
+    rec["coverage"] = f"{z_to_coverage(z):.1f}%"
     for k, v in rec.items():
         print(f"{k:>14}: {v}")
 

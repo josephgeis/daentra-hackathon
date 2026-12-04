@@ -36,7 +36,7 @@ POL = {  # internal name -> (display label, colour)
     "calendar + weekday average": ("Our forecast (daily + appointment calendar)", "#1b64be"),
 }
 ORDER = list(POL)
-FOOT = ("Simulated 400-bed hospital, test year 2024, mean of 3 simulation seeds. Each policy's safety buffer was "
+FOOT = ("Simulated 400-bed hospital, test year 2024, mean of 3 simulation seeds. Each policy's coverage level was "
         "chosen on 2023 (least waste with shortages on at most 2% of days), then locked for 2024.")
 
 plt.rcParams.update({
@@ -86,7 +86,7 @@ def fig_headline(runs):
     fig.subplots_adjust(left=0.27, top=0.84)
     cut = 100 * (1 - d.loc[ORDER[-1], "mean"] / base)
     titles(fig, f"Our forecast wastes {cut:.0f}% fewer platelets than a monthly par level",
-           "Units expired in 2024, with each policy's shortage days. Buffers were set on 2023, aiming for "
+           "Units expired in 2024, with each policy's shortage days. Coverage levels were set on 2023, aiming for "
            "≤2% shortage days (about 7).\nThin line = range across 3 seeds.")
     save(fig, "1_headline_units_expired.png")
 
@@ -174,7 +174,7 @@ def fig_frontier(fronts, chosen):
             t.set_fontweight("bold")
     fig.subplots_adjust(top=0.84)
     titles(fig, "Better ordering moves the whole waste-vs-shortage curve toward zero",
-           "Each line sweeps one policy's safety buffer: more buffer means fewer shortages but more waste.\n"
+           "Each line sweeps one policy's coverage level: higher coverage means fewer shortages but more waste.\n"
            "Bottom-left is better. Big dots = each policy at the setting chosen on 2023.\n"
            "One simulated year (run 1 of 3), so its totals differ from the 3-run averages in charts 1-2.",
            foot="Simulated 400-bed hospital, default assumptions, test year 2024, one simulation seed. "
@@ -199,10 +199,10 @@ def fig_cumulative(logs):
     ax.set_xlim(logs[ORDER[0]].date.iloc[0], logs[ORDER[0]].date.iloc[-1])
     ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%b"))
     titles(fig, "Waste builds up all year under par levels; our forecast stays near zero",
-           "Running total of expired platelet units through 2024, each policy at the safety buffer chosen on 2023.\n"
+           "Running total of expired platelet units through 2024, each policy at the coverage level chosen on 2023.\n"
            "One simulated year (run 1 of 3), so its totals differ from the 3-run averages in charts 1-2.",
            foot="Simulated 400-bed hospital, default assumptions, test year 2024, one simulation seed. "
-                "Buffers were chosen on 2023 to keep shortages to about 2% of days.")
+                "Coverage levels were chosen on 2023 to keep shortages to about 2% of days.")
     save(fig, "4_cumulative_waste_2024.png")
 
 
@@ -273,7 +273,7 @@ def fig_flu(sens):
     fig.subplots_adjust(bottom=0.2)
     titles(fig, "Adding flu and weather data doesn't reduce waste, even when we exaggerate their effect",
            "Dot = mean of 3 seeds, line = range. The overlapping ranges mean the differences are noise.",
-           foot="Simulated 400-bed hospital, test year 2024; each policy's buffer chosen on 2023 for least waste with shortages "
+           foot="Simulated 400-bed hospital, test year 2024; each policy's coverage level chosen on 2023 for least waste with shortages "
                 "≤2% of days. Real-data effects estimated from NHTSA FARS crashes and HHS Utah hospital census.")
     save(fig, "6_flu_weather_no_gain.png")
 
@@ -333,9 +333,9 @@ def fig_rates(runs):
 
 
 # ------------------------------------------------------------------ 8. buffer-shape experiments
-IMP_NICE = {"current": "Current model (one buffer)", "weekday sd": "Separate uncertainty per weekday",
-            "shelf-life aware": "Shelf-life-aware stock count", "Saturday buffer": "Separate Saturday buffer",
-            "Saturday + shelf": "Saturday buffer + shelf-life", "all three": "All three combined"}
+IMP_NICE = {"current": "Current model (one coverage level)", "weekday sd": "Separate uncertainty per weekday",
+            "shelf-life aware": "Shelf-life-aware stock count", "Saturday buffer": "Separate Saturday coverage level",
+            "Saturday + shelf": "Saturday level + shelf-life", "all three": "All three combined"}
 
 
 def fig_improvements(imp):
@@ -366,7 +366,7 @@ def fig_improvements(imp):
     axes[0].set_title("Waste", loc="left", fontsize=12, fontweight="bold")
     axes[1].set_title("Shortages", loc="left", fontsize=12, fontweight="bold")
     fig.subplots_adjust(top=0.8, wspace=0.08, left=0.2)
-    titles(fig, "Reshaping the safety buffer doesn't beat the simple model",
+    titles(fig, "Reshaping the safety stock doesn't beat the simple model",
            "Variants that cut waste do it by running short more often: a move along the trade-off, not a better "
            "model.\nMean of 5 booking scenarios × 3 seeds; every setting chosen on 2023 and scored on 2024.",
            foot="Simulated 400-bed hospital, test year 2024, mean of 5 booking scenarios × 3 simulation seeds. "
@@ -385,7 +385,7 @@ def fig_order_example(day="2024-06-11", on_hand=7, booked=14):
     emerg = rec["expected_use"] - sched
     steps = [(f"Booked:\n{booked} units\n× {model.use_rate:.0%} used", sched, "#1b64be"),
              ("Emergency:\n28-day level\n× weekday factor", emerg, "#84b9f3"),
-             (f"Safety stock:\n{model.safety_z} × spread", rec["safety_stock"], "#bfd8f7"),
+             (f"Safety stock:\n{F.z_to_coverage(model.safety_z):.0f}% coverage", rec["safety_stock"], "#bfd8f7"),
              ("Already on\nthe shelf", -on_hand, "#8c8c8c")]
     fig, ax = plt.subplots(figsize=(10, 4.8))
     run = 0.0
@@ -416,8 +416,8 @@ def fig_order_example(day="2024-06-11", on_hand=7, booked=14):
     save(fig, "9_how_the_order_is_built.png")
 
 
-def fig_buffer(runs, zs=np.round(np.arange(1.0, 3.51, 0.1), 2)):
-    """What the safety-buffer setting does: units expired and shortage days in 2024 as z varies.
+def fig_buffer(runs, zs=np.round(np.union1d(np.arange(1.0, 3.51, 0.1), [1.65, 2.35]), 2)):
+    """What the coverage level does: units expired and shortage days in 2024 as its z varies.
     forecast.py's model, fit on 2016-2023 (dispersion measured on 2023), default assumptions, 3 seeds."""
     import forecast as F
     days = S.load_signals()
@@ -449,7 +449,7 @@ def fig_buffer(runs, zs=np.round(np.arange(1.0, 3.51, 0.1), 2)):
         ax.text(zs[0], ref, "Monthly par: " + fmt.format(ref), color=TEXT, fontsize=10, va="bottom", ha="left",
                 bbox=dict(fc="white", ec="none", pad=1))
         ax.axvline(F.DEFAULT_SAFETY_Z, color=TEXT2, lw=1, ls=":")
-        for z in [1.5, F.DEFAULT_SAFETY_Z, 2.5, 3.0]:
+        for z in [1.65, F.DEFAULT_SAFETY_Z, 2.6, 3.1]:
             v = g.loc[round(z, 2), (col, "mean")]
             ax.plot(z, v, "o", color=blue, ms=8, markeredgecolor="white", markeredgewidth=1.5, zorder=3)
             ax.annotate(fmt.format(v), (z, v), xytext=(-8, 10), textcoords="offset points", fontsize=10,
@@ -459,20 +459,22 @@ def fig_buffer(runs, zs=np.round(np.arange(1.0, 3.51, 0.1), 2)):
         ax.set_ylim(0, None)
         ax.yaxis.grid(True, color=GRID)
         ax.set_axisbelow(True)
-    axes[0].text(F.DEFAULT_SAFETY_Z, 0.8, f" recommended: {F.DEFAULT_SAFETY_Z}\n (chosen on 2023)",
+    axes[0].text(F.DEFAULT_SAFETY_Z, 0.8, f" recommended: {F.z_to_coverage(F.DEFAULT_SAFETY_Z):.0f}%\n (chosen on 2023)",
                  transform=axes[0].get_xaxis_transform(), color=TEXT, fontsize=10, va="top", ha="left")
     if len(both):
         axes[1].text((both.min() + both.max()) / 2, axes[1].get_ylim()[1] * 0.97,
                      "beats monthly par on both", color=blue, fontsize=10, va="top", ha="center")
-    axes[1].set_xlabel("Safety buffer z (extra stock, in standard deviations of daily use)")
+    ticks = [1.0, 1.3, 1.65, F.DEFAULT_SAFETY_Z, 2.6, 3.1]           # the app's coverage levels, plus 84%
+    axes[1].set_xticks(ticks, ["84%", "90%", "95%", "98%", "99.5%", "99.9%"])  # each z's coverage, rounded
+    axes[1].set_xlabel("Coverage level (planned chance that the stock covers a day's use)")
     fig.subplots_adjust(hspace=0.12, top=0.86)
-    titles(fig, "A bigger safety buffer trades waste for fewer shortages",
-           "Our model at each safety-buffer setting, 2024. Line = mean of 3 simulated years, band = range.\n"
-           "In the shaded settings it wastes less AND runs short less often than a monthly par.",
+    titles(fig, "Higher coverage trades waste for fewer shortages",
+           "Our model at each coverage level, 2024. Line = mean of 3 simulated years, band = range.\n"
+           "In the shaded range it wastes less AND runs short less often than a monthly par.",
            foot="Simulated 400-bed hospital, default assumptions. Model fit on 2016-2023; the recommended setting "
                 "was chosen on 2023 for the least waste with shortages on at most 2% of days. Monthly par = mean "
-                "of the same 3 years at its own 2023-chosen buffer.")
-    save(fig, "10_safety_buffer_tradeoff.png")
+                "of the same 3 years at its own 2023-chosen coverage level.")
+    save(fig, "10_coverage_level_tradeoff.png")
     return g, par_exp, par_short, both
 
 

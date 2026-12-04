@@ -29,7 +29,7 @@ The **Platelet order** page (`/platelet-order`, in the sidebar under Supplies) r
 - Emergency transfusions are recorded as appointments whose memo starts with `Emergency` (status unconfirmed, happened), with their units taken from inventory lots. Total use for a day is every platelet unit actually used that day.
 - Units on the shelf are the available units in platelet lots that expire after tonight.
 
-The page shows the order and how it was built: booked units × the hospital's use rate, plus expected emergency use (28-day average ending 2 days before, adjusted by weekday), plus a safety buffer, minus units on the shelf. There is no Sunday delivery, so a Friday-evening order covers Saturday and Sunday and a Saturday-evening order is 0. The safety buffer `z` can be changed on the page. The default, 2.1, kept shortages to about 2% of days in the simulation.
+The page shows the order and how it was built: booked units × the hospital's use rate, plus expected emergency use (28-day average ending 2 days before, adjusted by weekday), plus safety stock for the chosen coverage level, minus units on the shelf. There is no Sunday delivery, so a Friday-evening order covers Saturday and Sunday and a Saturday-evening order is 0. The coverage level (the planned chance that the stock covers the day's use: 90%, 95%, 98%, 99%, 99.5% or 99.9%) can be changed on the page. The default, 98%, kept shortages to about 2% of days in the simulation; the page shows the safety stock it adds in units.
 
 The inventory table holds the current shelf, so units on the shelf are filled in only for the latest recorded evening. To replay an earlier evening, enter that evening's count.
 

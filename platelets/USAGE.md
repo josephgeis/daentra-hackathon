@@ -2,7 +2,7 @@
 
 `platelets/src/forecast.py` recommends how many platelet units to order each evening for next-morning delivery.
 It is the "Our forecast" policy in the charts (`platelets/outputs/figures/`): it reads the appointment calendar,
-follows the recent weekday pattern of emergency use, and adds a safety buffer.
+follows the recent weekday pattern of emergency use, and adds safety stock for a chosen coverage level.
 
 Requirements: Python 3.10+ with `pandas` and `numpy` (`pip install -r requirements.txt` from the repo root).
 
@@ -37,7 +37,8 @@ python platelets/src/forecast.py --history my_history.csv --date 2024-06-14 --on
 | `--date` | Evening the order is placed. Default: the last day in the history |
 | `--on-hand` | Usable units on the shelf that evening |
 | `--booked` | Units booked for tomorrow. On a Friday, give two numbers: Saturday and Sunday |
-| `--safety-z` | Size of the safety buffer (default 2.1; see "Choosing the safety buffer") |
+| `--coverage` | Coverage level in percent: the planned chance that the stock covers the day's use (default 98; see "Choosing the coverage level") |
+| `--safety-z` | Advanced: the z behind the coverage level, used instead of `--coverage` (default 2.1 = 98%) |
 | `--demo` | Use the simulated hospital's history instead of `--history` |
 
 Deliveries follow the simulation's rules: one delivery each morning, none on Sunday. A Friday-evening order
@@ -99,15 +100,18 @@ order     = max(0, total expected + safety_z × combined sd − units on hand)
 The 28-day window ends 2 days before the target day, so the Friday order for Sunday never uses data it
 wouldn't have.
 
-## Choosing the safety buffer
+## Choosing the coverage level
 
-`safety_z` trades waste against shortages. Higher means fewer shortages and more expired units. The default
-2.1 is the least-waste value that kept shortages to 2% of days or fewer in **2023**, with the model fit on
+The coverage level is the planned chance that the stock covers a day's use. It trades waste against shortages:
+higher coverage means fewer shortages and more expired units. In code it is `safety_z`, the number of typical
+forecast errors of safety stock to hold; `forecast.coverage_to_z(99)` and `forecast.z_to_coverage(2.1)` convert
+between the two. The default, 98% (z = 2.1), is the least-waste value that kept shortages to 2% of days or fewer in **2023**, with the model fit on
 2016–2022. To choose one for your own hospital:
 
 ```python
-from forecast import choose_safety_z
+from forecast import choose_safety_z, z_to_coverage
 z = choose_safety_z(history, year=2023)   # fits on years before 2023, replays 2023, returns the best z
+print(f"{z_to_coverage(z):.0f}% coverage")
 ```
 
 To replay any period through the inventory simulator and see the waste and shortages:
@@ -121,7 +125,7 @@ backtest(history, "2024-01-01", "2024-12-31", safety_z=2.1, model=model)
 ## How well it does (simulated)
 
 Simulated 400-bed hospital, default scenario, one simulation seed, test year 2024. The model was fit on 2016–2023
-and the buffer chosen on 2023, so 2024 was not used to tune anything (the 3-seed average in `README.md` is 27
+and the coverage level chosen on 2023, so 2024 was not used to tune anything (the 3-seed average in `README.md` is 27
 units expired):
 
 | | Value |
@@ -133,7 +137,7 @@ units expired):
 | Average units on the shelf at night | 9.4 |
 
 For comparison, a monthly-reset par level ("monthly par") wastes 199 units in the default scenario and 168–218
-across the booking scenarios tested, with its buffer also chosen on 2023 (see `README.md`). These are simulation
+across the booking scenarios tested, with its coverage level also chosen on 2023 (see `README.md`). These are simulation
 results, not measured savings at a real hospital. The hospital's demand is simulated and calibrated to published
 data.
 

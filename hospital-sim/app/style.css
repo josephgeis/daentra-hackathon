@@ -589,7 +589,8 @@ a.nav-item {
   font-size: 0.875rem;
   font-weight: 600;
 }
-.report-filter input {
+.report-filter input,
+.report-filter select {
   padding: 7px 10px;
   border: 1px solid var(--line);
   border-radius: 7px;

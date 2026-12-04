@@ -11,7 +11,8 @@ import {
 } from "@/lib/platelet-history";
 import {
   addDays,
-  DEFAULT_SAFETY_Z,
+  COVERAGE_LEVELS,
+  DEFAULT_COVERAGE,
   NO_DELIVERY_WEEKDAY,
   recommendFromHistory,
   weekday,
@@ -19,7 +20,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-type Search = { date?: string; on_hand?: string; z?: string };
+type Search = { date?: string; on_hand?: string; coverage?: string };
 const one = (v: string | string[] | undefined) =>
   typeof v === "string" ? v : undefined;
 const isDate = (s: string | undefined): s is string =>
@@ -55,8 +56,9 @@ export default async function PlateletOrderPage({
           <h1>Platelet order</h1>
           <p className="platelet-lede">
             Tonight&apos;s recommended order for next-morning delivery: units
-            booked on the calendar, plus a forecast of emergency use, plus a
-            safety buffer, minus what is already on the shelf.
+            booked on the calendar, plus a forecast of emergency use, plus
+            safety stock for the coverage level you choose, minus what is
+            already on the shelf.
           </p>
           {body}
         </div>
@@ -76,11 +78,11 @@ export default async function PlateletOrderPage({
 
   const dateParam = one(params.date);
   const date = isDate(dateParam) && dateParam <= latest ? dateParam : latest;
-  const zParam = Number(one(params.z));
-  const z =
-    one(params.z) && Number.isFinite(zParam) && zParam >= 0 && zParam <= 4
-      ? zParam
-      : DEFAULT_SAFETY_Z;
+  const level =
+    COVERAGE_LEVELS.find((c) => c.key === one(params.coverage)) ??
+    COVERAGE_LEVELS.find((c) => c.key === DEFAULT_COVERAGE)!;
+  const z = level.z;
+  const coverage = level.label.replace(" (recommended)", "");
   const onHandParam = one(params.on_hand);
   const isLatest = date === latest;
   // The inventory table holds today's shelf; for an earlier evening the count has to be entered.
@@ -145,15 +147,14 @@ export default async function PlateletOrderPage({
           />
         </label>
         <label>
-          Safety buffer (z)
-          <input
-            type="number"
-            name="z"
-            min={0}
-            max={4}
-            step={0.1}
-            defaultValue={z}
-          />
+          Coverage level
+          <select name="coverage" defaultValue={level.key}>
+            {COVERAGE_LEVELS.map((c) => (
+              <option key={c.key} value={c.key}>
+                {c.label}
+              </option>
+            ))}
+          </select>
         </label>
         <Button type="submit">Recommend</Button>
       </form>
@@ -195,7 +196,7 @@ export default async function PlateletOrderPage({
             <p className="platelet-sentence">
               {onHand === undefined
                 ? `Enter the units on the shelf that evening to get the order. Target stock: ${fmt(rec.order_up_to)} units.`
-                : `${bookedUnits} booked × ${Math.round(model.useRate * 100)}% used = ${fmt(rec.expected_booked)}, + ${fmt(rec.expected_emergency)} emergency + ${fmt(rec.safety_stock)} safety − ${onHand} on the shelf = order ${rec.order}`}
+                : `${bookedUnits} booked × ${Math.round(model.useRate * 100)}% used = ${fmt(rec.expected_booked)}, + ${fmt(rec.expected_emergency)} emergency + ${fmt(rec.safety_stock)} safety stock (${coverage} coverage) − ${onHand} on the shelf = order ${rec.order}`}
             </p>
             <table className="platelet-table">
               <tbody>
@@ -224,9 +225,10 @@ export default async function PlateletOrderPage({
                   <th scope="row">Safety stock</th>
                   <td>{fmt(rec.safety_stock)}</td>
                   <td>
-                    z = {z} × the forecast&apos;s typical error
-                    {z === DEFAULT_SAFETY_Z
-                      ? " (the setting that kept shortages to about 2% of days)"
+                    Extra units so the stock covers the day&apos;s use with{" "}
+                    {coverage} coverage
+                    {level.key === DEFAULT_COVERAGE
+                      ? " (recommended: shortages on about 2% of days in testing)"
                       : ""}
                   </td>
                 </tr>
