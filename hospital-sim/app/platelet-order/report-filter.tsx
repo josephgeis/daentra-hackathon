@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import { Button } from "@/components/ui/button";
 import { COVERAGE_LEVELS } from "@/lib/platelet-model";
 
 export function ReportFilter({
@@ -66,7 +65,6 @@ export function ReportFilter({
           ))}
         </select>
       </label>
-      <Button type="submit">Recommend</Button>
     </form>
   );
 }
