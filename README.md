@@ -8,9 +8,7 @@ forecast of emergency use** (trauma, ICU, bleeding), plus safety stock sized by 
 
 Platelets are stored at room temperature and last only 5–7 days from collection. After testing and shipping,
 units reach the hospital with 2–4 days left. Order too many and they expire unused; order too few and a bleeding
-patient waits for an emergency delivery. Many blood banks keep a standing order (a "par level") that is reset
-about once a month from recent usage. It doesn't know who is booked tomorrow, so it holds a large fixed cushion,
-and much of that cushion expires. According to Mintz & Sanders(Annals of Clinical and Laboratory Science, 2020), about 16% of U.S. platelets expire before use under the standard five-day shelf life.
+patient waits for an emergency delivery. According to Mintz & Sanders(Annals of Clinical and Laboratory Science, 2020), about 16% of U.S. platelets expire before use under the standard five-day shelf life. Many blood banks keep a standing order (a "par level") that is reset about once a month from recent usage. It doesn't know who is booked tomorrow, so it holds a large fixed cushion, and much of that cushion expires.
 
 ## Results (simulated)
 
