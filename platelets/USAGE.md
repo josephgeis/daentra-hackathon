@@ -120,8 +120,9 @@ backtest(history, "2024-01-01", "2024-12-31", safety_z=2.1, model=model)
 
 ## How well it does (simulated)
 
-Simulated 400-bed hospital, test year 2024. The model was fit on 2016–2023 and the buffer chosen on 2023, so 2024
-was not used to tune anything:
+Simulated 400-bed hospital, default scenario, one simulation seed, test year 2024. The model was fit on 2016–2023
+and the buffer chosen on 2023, so 2024 was not used to tune anything (the 3-seed average in `README.md` is 27
+units expired):
 
 | | Value |
 |---|---|
@@ -131,9 +132,10 @@ was not used to tune anything:
 | Units short | 24 |
 | Average units on the shelf at night | 9.4 |
 
-For comparison, a monthly-reset par level wastes about 168–218 units a year in the same simulation, with its
-buffer also chosen on 2023 (see `README.md`). These are simulation results, not measured savings at a real hospital. The hospital's demand is
-simulated and calibrated to published data.
+For comparison, a monthly-reset par level ("monthly par") wastes 199 units in the default scenario and 168–218
+across the booking scenarios tested, with its buffer also chosen on 2023 (see `README.md`). These are simulation
+results, not measured savings at a real hospital. The hospital's demand is simulated and calibrated to published
+data.
 
 ## Limits
 

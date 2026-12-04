@@ -1,8 +1,0 @@
-group,mse_increase,n_features
-hospital_history,0.00876850171696531,15
-patient_mix,0.0018839523963495892,35
-county_medicare_use,0.0007892621541402717,25
-social_vulnerability,4.732502842486053e-05,16
-flu_signal,-1.0785348866038103e-05,5
-market_network,-7.151708280561108e-05,4
-environment,-0.0002504911801851473,12

@@ -1,15 +1,88 @@
-# daentra-hackathon — public signals for sepsis demand
+# Platelet ordering assistant
 
-Hospital-year panel (2013–2024) of Medicare sepsis discharges (DRG 870–872, CMS Inpatient by Provider & Service),
-joined to the hospital's county / state signals: Medicare Geographic Variation (utilization, MA penetration, state
-preventable-admission rates), CDC/ATSDR SVI, USDA ERS unemployment, EPA AQI, NOAA nClimDiv weather, CMU Delphi FluView.
+A tool that tells a hospital blood bank how many platelet units to order each evening. It combines two things the
+blood bank already has: the **transfusion appointment calendar** (who is booked for tomorrow) and a **daily
+forecast of emergency use** (trauma, ICU, bleeding), plus a safety buffer.
+
+## Why it matters
+
+Platelets are stored at room temperature and last only 5–7 days from collection. After testing and shipping,
+units reach the hospital with 2–4 days left. Order too many and they expire unused; order too few and a bleeding
+patient waits for an emergency delivery. Many blood banks keep a standing order (a "par level") that is reset
+about once a month from recent usage. It doesn't know who is booked tomorrow, so it holds a large fixed cushion,
+and much of that cushion expires.
+
+## Results (simulated)
+
+Simulated 400-bed hospital, test year 2024, mean of 3 simulation seeds. Every policy's safety buffer was chosen on
+2023 (least waste with shortages on at most 2% of days) and then locked, so 2024 was never used for tuning.
+
+| | Our forecast | Monthly par (typical practice) |
+|---|---|---|
+| Units expired in 2024, default scenario | **27** (−86%) | 199 |
+| Change vs monthly par, across 5 booking scenarios | **−65% to −88%** | |
+| Share of ordered units that expire | **0.5–2.0%** | 4.4–6.4% |
+| Days with a shortage (of 366) | 5.7–9.7 | 5.0–12.0 |
+
+Read these with the caveats:
+
+- **This is a simulation, not measured savings.** Real hospital transfusion logs aren't public, so the hospital is
+  simulated. Its demand is driven by real public data and calibrated to the national blood utilization survey.
+- **Waste and shortages trade off.** Both policies aim for shortages on about 2% of days. In the default and
+  Wales-audit scenarios our forecast has about 3–4 more shortage days than monthly par (8–9 vs 5); in the
+  Parkland and pessimistic scenarios it has fewer. Quote the two numbers together.
+- **Most of the gain comes from updating the order daily.** A daily weekday forecast without the calendar already
+  cuts waste 42–71% vs monthly par. The appointment calendar then roughly halves what's left when bookings are
+  reasonably reliable.
+
+## How the evidence was built
+
+1. **A simulated hospital calibrated to real data.** About 10 platelet units a day (44% booked transfusions, 56%
+   emergency), driven by real Utah flu activity and Salt Lake City weather, 2016–2024.
+2. **Effect sizes checked against real data**, so the result isn't just reading back made-up numbers. Weekend,
+   summer, heat and snow effects on trauma were estimated from NHTSA fatal-crash records, and flu effects on
+   hospital census from HHS capacity data. The original simulator overstated flu about 8× and got heat and snow
+   the wrong way round; every result was rerun across these effect sizes.
+3. **Booked-vs-used rates swept across published values**: the Wales "Where Do Platelets Go" audit and Parkland
+   Health infusion no-shows, plus pessimistic and 25%-cancellation stress tests.
+4. **Held-out tuning.** Models fit on 2016–2022, buffers chosen on 2023, then refit on 2016–2023 and tested on 2024.
+5. **Flu and weather were tested and dropped.** Machine-learning models with flu and weather never beat the simple
+   weekday average, even at twice the original effect sizes.
+6. **What didn't help.** A separate Saturday buffer, per-weekday uncertainty and shelf-life-aware stock counting
+   did not beat the single buffer. The model is close to the limit set by random daily demand.
+
+Full methods, tables and sources: [`platelets/README.md`](platelets/README.md).
+
+## Repository
+
+| Folder | What's in it |
+|---|---|
+| [`platelets/`](platelets/) | The order model, the hospital simulation, the real-data calibration, sensitivity checks and charts |
+| [`platelets/outputs/figures/`](platelets/outputs/figures/) | Six comparison charts; open [`index.html`](platelets/outputs/figures/index.html) for the gallery |
+| [`hospital-sim/`](hospital-sim/) | The management app: a Next.js + SQLite procedure scheduler and supply tracker ([README](hospital-sim/README.md)) |
+| [`context/`](context/) | The hackathon brief |
+
+More on the model:
+
+- [`platelets/MODEL_EXPLAINED.md`](platelets/MODEL_EXPLAINED.md): how the model works, its weights, and worked examples.
+- [`platelets/USAGE.md`](platelets/USAGE.md): how to call it from the command line or Python on a hospital's own data.
+
+## Run
+
+Python 3.10+:
 
 ```
 pip install -r requirements.txt
-python src/fetch_cms.py        # CMS outcome + hospital/county Medicare data  -> data/raw/cms
-python src/fetch_external.py   # non-clinical signals                         -> data/raw/ext
-python src/build_dataset.py    # -> data/processed/panel.parquet
-python src/train.py            # train on past years, test on 2022-2024      -> outputs/
+python platelets/src/forecast.py --demo --date 2024-06-11 --on-hand 7 --booked 14   # one evening's order
 ```
 
-Evaluation is an expanding window: to test target year T, models train only on target years < T.
+The full pipeline (simulation, calibration, sweeps, charts) is listed under "Run" in
+[`platelets/README.md`](platelets/README.md).
+
+The app (Node.js 24+):
+
+```
+cd hospital-sim
+corepack pnpm install
+corepack pnpm dev
+```

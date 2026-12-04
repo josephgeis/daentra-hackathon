@@ -38,8 +38,9 @@ One evening order, next-morning delivery, no Sunday delivery (Saturday covers th
 arrive with 2–4 days of shelf life left, oldest-first issuing, unmet demand = STAT shortage.
 A policy returns an order-up-to level; plug a model in with `forecast_column("your_forecast_col")`.
 
-Baseline results on the 2024 test year, picking each policy's least-waste setting that keeps
-shortages to ≤2% of days (`outputs/baseline_frontier_test2024.csv` has the full curves):
+First pass, kept for reference: these settings were picked on 2024 itself (least waste with shortages on ≤2% of
+days), so they are optimistic. The held-out results, with every buffer chosen on 2023 and scored on 2024, are in
+check 3 below and are the ones to quote. `outputs/baseline_frontier_test2024.csv` has the full curves:
 
 | Policy | Units ordered | Units expired | Waste % | Short units | Shortage days |
 |---|---|---|---|---|---|
@@ -51,7 +52,7 @@ shortages to ≤2% of days (`outputs/baseline_frontier_test2024.csv` has the ful
 ## Checking the result isn't circular
 
 The simulator's effect sizes were originally picked by hand, so any finding about them would just read them
-back. Three checks:
+back. Three checks follow, then one experiment on improving the model (4):
 
 ### 1. Real-data effect sizes (`src/calibrate_real.py` → `outputs/real_effects.csv`)
 Estimated with the simulator's exact term definitions:
@@ -84,7 +85,7 @@ shortages on ≤2% of days; models fit on 2016–2022), then locked and scored o
 
 **Flu and weather never earn their place.** Even at twice the hand-picked effects, the ML models don't beat a
 weekday average, and their differences are within seed noise (the 3-seed ranges overlap in every row). At this hospital's scale, daily
-emergency demand is dominated by randomness (mean about 6.4 units/day, standard deviation about 3.2). The
+emergency demand is dominated by randomness (in 2024, mean about 6.4 units/day, standard deviation about 3.2). The
 forecastable part (R² ≤ 0.07) comes mostly from recent census, not outside signals.
 
 ### 3. Booked-vs-used rate sweep (`src/calendar_sensitivity.py` → `outputs/calendar_sensitivity_summary.csv`)
@@ -119,18 +120,6 @@ Rate sources:
 - No published platelet-specific "booked for surgery but not transfused" rate was found. The surgical 42% stays
   an assumption, swept from 25% to 55%.
 
-### What holds up
-1. **Against a realistic, monthly-retuned par level, the calendar-based forecast cuts expired platelets by
-   77–88%** under realistic booking rates, 65% in the pessimistic scenario and 70% when a quarter of bookings
-   cancel. Every buffer was tuned on 2023 and tested on 2024. Shortage days stay near the 2% target for every
-   policy, though in the default scenario ours has about 8 against the monthly par's 5. A never-changing fixed
-   par is a weak strawman (264–339 units); the monthly par (168–218) is the comparison to quote.
-2. **Most of that gain comes from updating daily to a weekday pattern that tracks the recent level** (−42% to
-   −71% vs monthly par). The appointment calendar then roughly halves what's left when bookings are reasonably
-   reliable.
-3. **Flu and weather forecasting is not worth it at this scale.** This conclusion holds across every effect size
-   tested, including ones tilted in its favour, so it doesn't depend on the made-up numbers.
-
 ### 4. What didn't help (`src/improvements.py` → `outputs/improvements_summary.csv`)
 In one 2024 run, half of our forecast's waste expired on Sundays (Saturday's delivery covers two days) and most
 shortages fell on Fridays. We tested whether reshaping the buffer fixes that. Each variant's settings were tuned
@@ -157,6 +146,20 @@ The single-buffer model is close to the limit set by random daily demand. Furthe
 from operations the simulator doesn't model: fresher units on Saturday deliveries, passing near-expiry units to
 a larger hospital, or an emergency same-day top-up.
 
+### What holds up
+1. **Against a realistic, monthly-retuned par level, the calendar-based forecast cuts expired platelets by
+   77–88%** under realistic booking rates, 65% in the pessimistic scenario and 70% when a quarter of bookings
+   cancel. Every buffer was tuned on 2023 and tested on 2024. Shortage days stay near the 2% target for every
+   policy, though in the default scenario ours has about 8 against the monthly par's 5. A never-changing fixed
+   par is a weak strawman (264–339 units); the monthly par (168–218) is the comparison to quote.
+2. **Most of that gain comes from updating daily to a weekday pattern that tracks the recent level** (−42% to
+   −71% vs monthly par). The appointment calendar then roughly halves what's left when bookings are reasonably
+   reliable.
+3. **Flu and weather forecasting is not worth it at this scale.** This conclusion holds across every effect size
+   tested, including ones tilted in its favour, so it doesn't depend on the made-up numbers.
+4. **Reshaping the buffer doesn't beat the single buffer** (check 4): the model is close to the limit set by
+   random daily demand.
+
 ## Figures (`src/make_figures.py` → `outputs/figures/`)
 1. `1_headline_units_expired.png`: units expired by policy, with the % change vs monthly par
 2. `2_by_booking_scenario.png`: the same comparison under each booked-vs-used scenario
@@ -167,15 +170,15 @@ a larger hospital, or an emergency same-day top-up.
 
 ## Run
 ```
-pip install -r requirements.txt               # numpy, pandas, scikit-learn
+pip install -r requirements.txt               # from the repo root
 python platelets/src/simulate_hospital.py     # regenerates data/sim (seeded)
 python platelets/src/inventory.py             # baseline policy curves -> outputs/
 python platelets/src/fetch_real.py            # real data for calibration -> data/real
 python platelets/src/calibrate_real.py        # real effect sizes -> outputs/real_effects.*
 python platelets/src/sensitivity.py           # flu/weather sweep (~12 min)
 python platelets/src/calendar_sensitivity.py  # booked-vs-used sweep (~3 min)
-python platelets/src/make_figures.py         # charts -> outputs/figures (~20 s)
-python platelets/src/improvements.py         # buffer-shape experiments (~10 min)
+python platelets/src/make_figures.py          # charts -> outputs/figures (~20 s)
+python platelets/src/improvements.py          # buffer-shape experiments (~10 min)
 ```
 
 ## Not used: MIMIC-IV demo
