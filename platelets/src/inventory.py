@@ -29,8 +29,10 @@ SIM = ROOT / "data" / "sim"
 UNIT_COST, STAT_PENALTY = 550.0, 1200.0
 
 
-def simulate_policy(feats, policy, start, end, seed=0, warmup_stock=10):
-    """feats: features_daily.csv as DataFrame (needs y_total_units). Returns (daily log, summary)."""
+def simulate_policy(feats, policy, start, end, seed=0, warmup_stock=10, usable=None):
+    """feats: features_daily.csv as DataFrame (needs y_total_units). Returns (daily log, summary).
+    usable(stock, i, ctx) -> units to subtract from the order-up-to level (default: every unit on hand).
+    stock is the list of days of shelf life left on each unit tonight (1 = usable tomorrow only)."""
     rng = np.random.default_rng(seed)
     f = feats.reset_index(drop=True)
     idx = f.index[(f.date >= pd.Timestamp(start)) & (f.date <= pd.Timestamp(end))]
@@ -51,8 +53,10 @@ def simulate_policy(feats, policy, start, end, seed=0, warmup_stock=10):
         order = 0
         if i < i1 and f.date[i + 1].dayofweek != 6:          # no Sunday deliveries
             horizon = 2 if f.date[i + 1].dayofweek == 5 and i + 2 <= i1 else 1
-            S = policy(i, {"feats": f, "today": i, "horizon": horizon})
-            order = max(0, int(round(S)) - on_hand_eod)
+            ctx = {"feats": f, "today": i, "horizon": horizon}
+            S = policy(i, ctx)
+            have = on_hand_eod if usable is None else usable(stock, i, ctx)
+            order = max(0, int(round(S)) - have)
             stock += list(rng.integers(2, 5, size=order))
         log.append((f.date[i], demand, issued, short, expired, on_hand_eod, order))
     log = pd.DataFrame(log, columns=["date", "demand", "issued", "short", "expired",

@@ -131,6 +131,32 @@ Rate sources:
 3. **Flu and weather forecasting is not worth it at this scale.** This conclusion holds across every effect size
    tested, including ones tilted in its favour, so it doesn't depend on the made-up numbers.
 
+### 4. What didn't help (`src/improvements.py` → `outputs/improvements_summary.csv`)
+In one 2024 run, half of our forecast's waste expired on Sundays (Saturday's delivery covers two days) and most
+shortages fell on Fridays. We tested whether reshaping the buffer fixes that. Each variant's settings were tuned
+on 2023 and scored on 2024. The table averages all 5 booking scenarios × 3 seeds:
+
+| Variant | Units expired | Shortage days | Units short |
+|---|---|---|---|
+| **Current model** (one buffer) | **43.9** | **7.9** | **20.3** |
+| Shelf-life-aware stock counting | 43.9 | 7.9 | 20.3 |
+| Separate uncertainty per weekday | 45.8 | 9.2 | 25.5 |
+| Separate buffer for the Saturday delivery | 41.5 | 8.5 | 24.5 |
+| All three combined | 35.7 | 9.2 | 28.3 |
+
+- **Shelf-life-aware counting** (units expiring after Saturday don't count toward Sunday) changed nothing.
+  Such units almost never outnumber Saturday's expected use.
+- **Per-weekday uncertainty** made things worse: about 52 days per weekday is too few to estimate 7 spreads.
+- **A separate Saturday buffer** moves the best reachable point on 2024's own curve by about 17% (37 vs 45
+  units expired at ≤2% shortage days), but tuning on 2023 captures only 5% of that, with a few more units
+  short. That is within seed noise.
+- **All three combined** cuts waste 19% but adds 40% more units short: a move along the trade-off curve, not
+  a better curve.
+
+The single-buffer model is close to the limit set by random daily demand. Further gains would more likely come
+from operations the simulator doesn't model: fresher units on Saturday deliveries, passing near-expiry units to
+a larger hospital, or an emergency same-day top-up.
+
 ## Figures (`src/make_figures.py` → `outputs/figures/`)
 1. `1_headline_units_expired.png`: units expired by policy, with the % change vs monthly par
 2. `2_by_booking_scenario.png`: the same comparison under each booked-vs-used scenario
@@ -149,6 +175,7 @@ python platelets/src/calibrate_real.py        # real effect sizes -> outputs/rea
 python platelets/src/sensitivity.py           # flu/weather sweep (~12 min)
 python platelets/src/calendar_sensitivity.py  # booked-vs-used sweep (~3 min)
 python platelets/src/make_figures.py         # charts -> outputs/figures (~20 s)
+python platelets/src/improvements.py         # buffer-shape experiments (~10 min)
 ```
 
 ## Not used: MIMIC-IV demo
