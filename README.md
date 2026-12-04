@@ -21,7 +21,7 @@ Simulated 400-bed hospital, test year 2024, mean of 3 simulation seeds. Every po
 |---|---|---|
 | Units expired in 2024, default scenario | **27** (−86%) | 199 |
 | Change vs monthly par, across 5 booking scenarios | **−65% to −88%** | |
-| Share of ordered units that expire | **0.5–2.0%** | 4.4–6.4% |
+| Share of ordered units that expire | **0.5–2.0%** | 4.4–6.3% |
 | Days with a shortage (of 366) | 5.7–9.7 | 5.0–12.0 |
 
 Read these with the caveats:

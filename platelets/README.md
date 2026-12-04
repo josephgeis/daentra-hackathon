@@ -167,6 +167,9 @@ a larger hospital, or an emergency same-day top-up.
 4. `4_cumulative_waste_2024.png`: running total of expired units through the year
 5. `5_stock_vs_demand_zoom.png`: six weeks of daily stock vs usage, monthly par vs our forecast
 6. `6_flu_weather_no_gain.png`: flu/weather ML adds nothing across effect strengths
+7. `7_waste_and_shortage_rates.png`: % of ordered units wasted and % of days with a shortage, by booking scenario
+8. `8_what_didnt_help.png`: buffer-shape experiments, waste and shortages side by side
+9. `9_how_the_order_is_built.png`: one evening's order built step by step (the worked example in `MODEL_EXPLAINED.md`)
 
 ## Run
 ```
