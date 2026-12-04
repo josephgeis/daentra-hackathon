@@ -124,6 +124,14 @@ Rate sources:
 3. **Flu and weather forecasting is not worth it at this scale.** This conclusion holds across every effect size
    tested, including ones tilted in its favour, so it doesn't depend on the made-up numbers.
 
+## Figures (`src/make_figures.py` → `outputs/figures/`)
+1. `1_headline_units_expired.png`: units expired by policy, with the % change vs monthly par
+2. `2_by_booking_scenario.png`: the same comparison under each booked-vs-used scenario
+3. `3_waste_vs_shortage_tradeoff.png`: waste-vs-shortage curve for each policy as its safety buffer varies
+4. `4_cumulative_waste_2024.png`: running total of expired units through the year
+5. `5_stock_vs_demand_zoom.png`: six weeks of daily stock vs usage, monthly par vs our forecast
+6. `6_flu_weather_no_gain.png`: flu/weather ML adds nothing across effect strengths
+
 ## Run
 ```
 pip install -r requirements.txt               # numpy, pandas, scikit-learn
@@ -133,6 +141,7 @@ python platelets/src/fetch_real.py            # real data for calibration -> dat
 python platelets/src/calibrate_real.py        # real effect sizes -> outputs/real_effects.*
 python platelets/src/sensitivity.py           # flu/weather sweep (~12 min)
 python platelets/src/calendar_sensitivity.py  # booked-vs-used sweep (~3 min)
+python platelets/src/make_figures.py         # charts -> outputs/figures (~20 s)
 ```
 
 ## Not used: MIMIC-IV demo
