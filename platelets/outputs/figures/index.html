@@ -56,7 +56,7 @@ main{padding:clamp(20px,3vw,40px) max(5vw,16px) 64px}
 <nav><div class="scroll">
   <a href="#headline">1 Headline</a><a href="#scenarios">2 Scenarios</a><a href="#tradeoff">3 Trade-off</a>
   <a href="#cumulative">4 Through the year</a><a href="#zoom">5 Six weeks up close</a><a href="#flu">6 Flu and weather</a>
-  <a href="#rates">7 Waste and shortage rates</a><a href="#didnt-help">8 What didn't help</a><a href="#example">9 One order, step by step</a>
+  <a href="#rates">7 Waste and shortage rates</a><a href="#didnt-help">8 What didn't help</a><a href="#example">9 One order, step by step</a><a href="#buffer">10 Safety buffer</a>
 </div></nav>
 <main>
   <section class="ex" id="headline"><header><span class="n">Exhibit 1</span><h2>Waste by ordering policy</h2></header>
@@ -86,6 +86,9 @@ main{padding:clamp(20px,3vw,40px) max(5vw,16px) 64px}
   <section class="ex" id="example"><header><span class="n">Exhibit 9</span><h2>One evening's order, step by step</h2></header>
     <p>The model's output for Tuesday evening, June 11 2024: 14 units booked for tomorrow and 7 on the shelf.</p>
     <figure><img src="9_how_the_order_is_built.png" alt="Waterfall chart: booked 14 units times 65% used adds 9.1, emergency use adds 7.7, safety stock adds 9.7 for a target of 26.5, minus 7 already on the shelf gives an order of 20 units."></figure></section>
+  <section class="ex" id="buffer"><header><span class="n">Exhibit 10</span><h2>What the safety-buffer setting does</h2></header>
+    <p>The safety buffer is the one setting left to the hospital: how much shortage risk it accepts. Raising it trades waste for fewer shortages. The recommended 2.1 was chosen on 2023; from about 2.5 upward the model wastes less and runs short less often than a monthly par.</p>
+    <figure><img src="10_safety_buffer_tradeoff.png" alt="Two stacked line charts against the safety buffer from 1.0 to 3.5, mean of 3 simulated years in 2024. Units expired rise from 13 at 1.5 to 28 at the recommended 2.1, 53 at 2.5 and 92 at 3.0, all below the monthly par's 199. Shortage days fall from 20 at 1.5 to 9.3 at 2.1, 5.0 at 2.5 and 2.7 at 3.0, against 5.3 for the monthly par."></figure></section>
   <p class="note">All hospital data is simulated. Real inputs: Utah flu activity, Salt Lake City weather, national blood utilization survey volumes, and effect sizes estimated from NHTSA fatal-crash and HHS hospital-capacity data. Results show what the method does in simulation; they are not measured savings at a real hospital.</p>
 </main>
 </body>

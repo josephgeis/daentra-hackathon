@@ -416,6 +416,66 @@ def fig_order_example(day="2024-06-11", on_hand=7, booked=14):
     save(fig, "9_how_the_order_is_built.png")
 
 
+def fig_buffer(runs, zs=np.round(np.arange(1.0, 3.51, 0.1), 2)):
+    """What the safety-buffer setting does: units expired and shortage days in 2024 as z varies.
+    forecast.py's model, fit on 2016-2023 (dispersion measured on 2023), default assumptions, 3 seeds."""
+    import forecast as F
+    days = S.load_signals()
+    rows = []
+    for seed in CS.SEEDS:
+        appts, demand = S.simulate(days, np.random.default_rng(seed))
+        f = S.build_features(days, appts, demand)
+        h = pd.DataFrame({"date": f.date, "units_total": f.y_total_units, "units_scheduled": f.y_sched_total,
+                          "units_booked": f.booked_total})
+        m = F.PlateletForecaster().fit(h[h.date < "2024-01-01"], calibrate_from="2023-01-01")
+        for z in zs:
+            s = F.backtest(h, "2024-01-01", "2024-12-31", z, m)
+            rows.append({"seed": seed, "z": z, "expired": s["units_expired"], "short_days": s["days_with_shortage"]})
+    g = pd.DataFrame(rows).groupby("z").agg(["mean", "min", "max"])
+    par = runs[(runs.scenario == "as written") & (runs.policy == "monthly par (realistic)")]
+    par_exp, par_short = par.units_expired.mean(), par.shortage_days.mean()
+    both = g.index[(g.expired["mean"] < par_exp) & (g.short_days["mean"] < par_short)]
+
+    blue, gray = POL["calendar + weekday average"][1], POL["monthly par (realistic)"][1]
+    fig, axes = plt.subplots(2, 1, figsize=(10, 7.4), sharex=True)
+    for ax, col, ylab, ref, fmt in [(axes[0], "expired", "Units expired in 2024", par_exp, "{:.0f} units"),
+                                    (axes[1], "short_days", "Days with a shortage in 2024", par_short,
+                                     "{:.1f} days")]:
+        if len(both):
+            ax.axvspan(both.min() - 0.05, both.max() + 0.05, color="#eef4fc", zorder=0)
+        ax.fill_between(g.index, g[col]["min"], g[col]["max"], color=blue, alpha=0.15, lw=0)
+        ax.plot(g.index, g[col]["mean"], color=blue, lw=2.5)
+        ax.axhline(ref, color=gray, lw=1.5, ls="--")
+        ax.text(zs[0], ref, "Monthly par: " + fmt.format(ref), color=TEXT, fontsize=10, va="bottom", ha="left",
+                bbox=dict(fc="white", ec="none", pad=1))
+        ax.axvline(F.DEFAULT_SAFETY_Z, color=TEXT2, lw=1, ls=":")
+        for z in [1.5, F.DEFAULT_SAFETY_Z, 2.5, 3.0]:
+            v = g.loc[round(z, 2), (col, "mean")]
+            ax.plot(z, v, "o", color=blue, ms=8, markeredgecolor="white", markeredgewidth=1.5, zorder=3)
+            ax.annotate(fmt.format(v), (z, v), xytext=(-8, 10), textcoords="offset points", fontsize=10,
+                        ha="right", bbox=dict(fc="white", ec="none", pad=1),
+                        fontweight="bold" if z == F.DEFAULT_SAFETY_Z else "normal")
+        ax.set_ylabel(ylab)
+        ax.set_ylim(0, None)
+        ax.yaxis.grid(True, color=GRID)
+        ax.set_axisbelow(True)
+    axes[0].text(F.DEFAULT_SAFETY_Z, 0.8, f" recommended: {F.DEFAULT_SAFETY_Z}\n (chosen on 2023)",
+                 transform=axes[0].get_xaxis_transform(), color=TEXT, fontsize=10, va="top", ha="left")
+    if len(both):
+        axes[1].text((both.min() + both.max()) / 2, axes[1].get_ylim()[1] * 0.97,
+                     "beats monthly par on both", color=blue, fontsize=10, va="top", ha="center")
+    axes[1].set_xlabel("Safety buffer z (extra stock, in standard deviations of daily use)")
+    fig.subplots_adjust(hspace=0.12, top=0.86)
+    titles(fig, "A bigger safety buffer trades waste for fewer shortages",
+           "Our model at each safety-buffer setting, 2024. Line = mean of 3 simulated years, band = range.\n"
+           "In the shaded settings it wastes less AND runs short less often than a monthly par.",
+           foot="Simulated 400-bed hospital, default assumptions. Model fit on 2016-2023; the recommended setting "
+                "was chosen on 2023 for the least waste with shortages on at most 2% of days. Monthly par = mean "
+                "of the same 3 years at its own 2023-chosen buffer.")
+    save(fig, "10_safety_buffer_tradeoff.png")
+    return g, par_exp, par_short, both
+
+
 def main():
     runs = pd.read_csv(OUT / "calendar_sensitivity_runs.csv")
     sens = pd.read_csv(OUT / "sensitivity_runs.csv")
@@ -425,6 +485,7 @@ def main():
     fig_rates(runs)
     fig_improvements(pd.read_csv(OUT / "improvements_runs.csv"))
     fig_order_example()
+    fig_buffer(runs)
     f, fronts, chosen, logs = one_year()
     fig_frontier(fronts, chosen)
     fig_cumulative(logs)
