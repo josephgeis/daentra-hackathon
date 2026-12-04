@@ -4,6 +4,9 @@
 public, so we simulate one ~400-bed Salt Lake City tertiary/trauma hospital whose daily platelet use
 is driven by real public data and calibrated to national survey numbers.
 
+The comparison CSVs and figures under `outputs/` use the original nearest-unit ordering rule.
+The current recommender and its [direct backtest](USAGE.md#how-well-it-does-simulated) round orders up.
+
 ## Data
 
 | File | What | Source |

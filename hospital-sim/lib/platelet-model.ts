@@ -5,7 +5,7 @@
 //   emergency(d) = weekdayFactor[weekday(d)] x mean emergency units over the 28 days ending d-2
 //   expected(d)  = scheduled(d) + emergency(d)
 //   sd(d)        = sqrt(dispersion x max(expected(d), 1))
-// Order tonight = max(0, round(expected units for the days the delivery covers + safetyZ x combined sd
+// Order tonight = max(0, ceil(expected units for the days the delivery covers + safetyZ x combined sd
 //                 - units on hand)).
 // No Sunday deliveries: a Friday-evening order covers Saturday and Sunday, a Saturday-evening order is 0.
 // tests/platelet-model.test.ts checks this file against forecast.py on the simulated hospital.
@@ -57,11 +57,6 @@ export const addDays = (date: string, days: number) =>
 export const weekday = (date: string) =>
   (new Date(toTime(date)).getUTCDay() + 6) % 7;
 
-/** Python's round(): halves go to the nearest even integer. */
-function roundHalfEven(x: number) {
-  const r = Math.round(x);
-  return Math.abs(x % 1) === 0.5 && r % 2 !== 0 ? r - 1 : r;
-}
 const round1 = (x: number) => Math.round(x * 10) / 10;
 
 type Prepared = {
@@ -212,7 +207,7 @@ export class PlateletForecaster {
       return {
         order: 0,
         ...empty,
-        note: "No delivery on Sunday; Saturday's order already covered it.",
+        note: "No delivery on Sunday. Friday's order already covered it.",
       };
     const days =
       weekday(tomorrow) === 5 ? [tomorrow, addDays(tomorrow, 1)] : [tomorrow];
@@ -222,7 +217,7 @@ export class PlateletForecaster {
     const sd = Math.sqrt(parts.reduce((a, p) => a + p.sd ** 2, 0));
     const target = expected + this.safetyZ * sd;
     return {
-      order: Math.max(0, roundHalfEven(target - onHand)),
+      order: Math.max(0, Math.ceil(target - onHand)),
       covers: days,
       expected_use: round1(expected),
       expected_booked: round1(parts.reduce((a, p) => a + p.fromBooked, 0)),

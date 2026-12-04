@@ -1,8 +1,8 @@
 # Using the platelet order model
 
 `platelets/src/forecast.py` recommends how many platelet units to order each evening for next-morning delivery.
-It is the "Our forecast" policy in the charts (`platelets/outputs/figures/`): it reads the appointment calendar,
-follows the recent weekday pattern of emergency use, and adds safety stock for a chosen coverage level.
+It uses the appointment calendar, the recent weekday pattern of emergency use, and safety stock for a chosen coverage level.
+The historical "Our forecast" charts (`platelets/outputs/figures/`) use nearest-unit rounding.
 
 Requirements: Python 3.10+ with `pandas` and `numpy` (`pip install -r requirements.txt` from the repo root).
 
@@ -94,11 +94,12 @@ For each day the delivery must cover:
 ```
 expected  = use_rate × units booked  +  weekday_factor × average emergency use over the 28 days ending 2 days before
 sd        = sqrt(dispersion × expected)
-order     = max(0, total expected + safety_z × combined sd − units on hand)
+order     = max(0, ceil(total expected + safety_z × combined sd − units on hand))
 ```
 
 The 28-day window ends 2 days before the target day, so the Friday order for Sunday never uses data it
 wouldn't have.
+The final order rounds up from the full-precision values. The displayed components are rounded to one decimal.
 
 ## Choosing the coverage level
 
@@ -110,8 +111,9 @@ lists each level's z, and the app uses the same table. Each z gives its label's 
 which is 99.06%. `forecast.coverage_to_z(99)` looks a level up, and `forecast.z_to_coverage(z)` gives the exact
 coverage of any z.
 
-The default, 98% (z 2.1), is the least-waste setting that kept shortages to 2% of days or fewer in **2023**, with
-the model fit on 2016–2022. To choose one for your own hospital:
+The default
+2.1 comes from the original nearest-unit simulation. Repeating the 2023 tuning with round-up ordering
+selects 2.0 on the simulated history. To choose one for your own hospital:
 
 ```python
 from forecast import choose_safety_z, z_to_coverage
@@ -129,22 +131,19 @@ backtest(history, "2024-01-01", "2024-12-31", safety_z=2.1, model=model)
 
 ## How well it does (simulated)
 
-Simulated 400-bed hospital, default scenario, one simulation seed, test year 2024. The model was fit on 2016–2023
-and the coverage level chosen on 2023, so 2024 was not used to tune anything (the 3-seed average in `README.md` is 27
-units expired):
+Simulated 400-bed hospital, default scenario, one simulation seed, test year 2024. This replay uses the
+round-up order rule and the default 98% coverage (z = 2.1). The model was fit on 2016–2023.
 
 | | Value |
 |---|---|
-| Units ordered | 4,113 |
-| Units expired | 29 (0.7% of units ordered) |
-| Days with a shortage | 8 (2.2% of days) |
-| Units short | 24 |
-| Average units on the shelf at night | 9.4 |
+| Units ordered | 4,116 |
+| Units expired | 28 (0.68% of units ordered) |
+| Days with a shortage | 6 (1.6% of days) |
+| Units short | 20 |
+| Average units on the shelf at night | 9.93 |
 
-For comparison, a monthly-reset par level ("monthly par") wastes 199 units in the default scenario and 168–218
-across the booking scenarios tested, with its coverage level also chosen on 2023 (see `README.md`). These are simulation
-results, not measured savings at a real hospital. The hospital's demand is simulated and calibrated to published
-data.
+The [historical comparison](../README.md#results-simulated) reports the monthly-reset par level and other
+policies under the original nearest-unit rule. The hospital's demand is simulated and calibrated to published data.
 
 ## Limits
 
