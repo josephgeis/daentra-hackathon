@@ -7,6 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous" onload="renderMathInElement(document.querySelector('main'))"></script>
 </head>
 <body>
 <nav class="site"><div class="wrap"><a href="index.html" aria-current="page">Memo</a><a href="results.html">Results in charts</a><a href="https://github.com/josephgeis/daentra-hackathon">Code on GitHub</a></div></nav>
@@ -25,10 +28,20 @@
 
 <h2>The model</h2>
 <p>Every evening the model works out how much stock the hospital needs tomorrow morning and orders the difference:</p>
-<pre><code>expected use = use rate × units booked for tomorrow
-             + weekday factor × average emergency use over the last 28 days
-safety stock = z × √(dispersion × expected use)
-order        = expected use + safety stock − units on the shelf, rounded up</code></pre>
+<div class="equations">
+\[
+\begin{aligned}
+\text{Expected use}
+  &amp;= \text{use rate} \times \text{units booked for tomorrow}\\
+  &amp;\quad + \text{weekday factor} \times \text{28-day average emergency use}\\
+\text{Safety stock}
+  &amp;= z \times \sqrt{\text{dispersion} \times \text{expected use}}\\
+\text{Order}
+  &amp;= \max\!\left(0, \left\lceil \text{expected use} + \text{safety stock}
+      - \text{units on the shelf}\right\rceil\right)
+\end{aligned}
+\]
+</div>
 <p>Each part is learned from the hospital's own history, so the same code fits a different hospital once it has that hospital's records:</p>
 <table>
 <thead><tr><th>Part</th><th class="n">Learned value</th><th>What it does</th></tr></thead>
@@ -37,11 +50,11 @@ order        = expected use + safety stock − units on the shelf, rounded up</c
 <tr><td>Emergency level</td><td class="n">28-day mean</td><td>Average emergency use over the 28 days ending 2 days before. Tracks slow changes in demand.</td></tr>
 <tr><td>Weekday factor</td><td class="n">0.99–1.06</td><td>Scales the emergency level by day of the week. Fridays run about 6% high.</td></tr>
 <tr><td>Dispersion</td><td class="n">1.11</td><td>How far real use lands from the forecast, measured on a year the model was not fitted on.</td></tr>
-<tr><td>Coverage level</td><td class="n">98% (z 2.1)</td><td>The one setting the hospital chooses: the planned chance that stock covers a day's use. 98% was chosen on 2023 data.</td></tr>
+<tr><td>Coverage level</td><td class="n">98% (\(z = 2.1\))</td><td>The one setting the hospital chooses: the planned chance that stock covers a day's use. 98% was chosen on 2023 data.</td></tr>
 </tbody>
 </table>
 <p>There is no Sunday delivery, so a Friday-evening order covers both Saturday and Sunday. Its safety stock is only about 20% bigger than one day's, because random swings on two days partly cancel.</p>
-<p><strong>A worked example.</strong> On a Tuesday evening 14 units are booked for Wednesday and 7 are on the shelf. Booked use is 0.65 × 14 = 9.1, emergency use is about 7.7, so expected use is 16.8. Safety stock at 98% coverage adds 9.7, for a target of 26.5. The model orders 20, bringing the shelf to 27.</p>
+<p><strong>A worked example.</strong> On a Tuesday evening 14 units are booked for Wednesday and 7 are on the shelf. Booked use is \(0.65 \times 14 = 9.1\), emergency use is about 7.7, so expected use is 16.8. Safety stock at 98% coverage adds 9.7, for a target of 26.5. The model orders 20, bringing the shelf to 27.</p>
 <p><strong>What it leaves out on purpose.</strong> We tested flu activity, weather, holidays and machine-learning models trained on the same signals. None of them reduced waste in the held-out year, so the model gives them no weight. It stays small enough to explain on one page and to check by hand.</p>
 <p>The model is one Python file, <code>platelets/src/forecast.py</code>. It runs from the command line or as a library:</p>
 <pre><code>python platelets/src/forecast.py --demo --date 2024-06-11 --on-hand 7 --booked 14</code></pre>

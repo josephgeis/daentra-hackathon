@@ -32,3 +32,5 @@ figure{margin:18px 0 0}figure img{display:block;width:100%;height:auto;border:1p
 .ex .n{display:block;font:600 13px Inter,system-ui,sans-serif;color:var(--red);margin-bottom:2px}
 .ex h2{margin-top:0}.ex{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule)}.ex h2{border:0;padding:0}
 @media(max-width:600px){.row{grid-template-columns:7em 1fr}table{font-size:13.5px}}
+.equations{overflow-x:auto;background:var(--code);padding:4px 16px;border-radius:6px}
+.equations .katex-display>.katex{text-align:left}
