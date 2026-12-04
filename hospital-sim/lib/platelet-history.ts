@@ -2,17 +2,15 @@
 //
 // Conventions:
 //   * Platelets are the supply described as PLATELET_SUPPLY.
-//   * An emergency transfusion is recorded as an appointment whose memo starts with "Emergency"
-//     (confirmed = 0, happened = 1), with its units allocated from inventory lots.
 //   * units_booked(d)    = planned platelet units on non-emergency appointments dated d
+//   * upcoming_booked(d) = planned non-emergency units excluding known cancellations
 //   * units_scheduled(d) = platelet units actually used by non-emergency appointments that happened on d
 //   * units_total(d)     = all platelet units actually used on d (scheduled + emergency)
 //   * on hand tonight    = units - used - disposed, over platelet lots expiring after tonight
 import type { DatabaseSync } from "node:sqlite";
-import { addDays, type HistoryDay } from "./platelet-model.ts";
+import { addDays, LEVEL_DAYS, type HistoryDay } from "./platelet-model.ts";
 
 export const PLATELET_SUPPLY = "Platelets (apheresis unit)";
-export const EMERGENCY_PREFIX = "Emergency";
 
 export function plateletSupplyId(sql: DatabaseSync): number | undefined {
   const row = sql
@@ -23,7 +21,12 @@ export function plateletSupplyId(sql: DatabaseSync): number | undefined {
   return row?.id;
 }
 
-type DayTotals = { booked: number; scheduled: number; total: number };
+type DayTotals = {
+  booked: number;
+  upcomingBooked: number;
+  scheduled: number;
+  total: number;
+};
 
 /** Platelet totals per appointment date. */
 export function plateletDays(
@@ -33,22 +36,19 @@ export function plateletDays(
   const rows = sql
     .prepare(
       `SELECT substr(a.date_time, 1, 10) AS day,
-        SUM(CASE WHEN a.memo NOT LIKE '${EMERGENCY_PREFIX}%' THEN r.units ELSE 0 END) AS booked,
-        SUM(CASE WHEN a.memo NOT LIKE '${EMERGENCY_PREFIX}%' AND a.happened = 1
+        SUM(CASE WHEN a.emergency = 0 THEN r.units ELSE 0 END) AS booked,
+        SUM(CASE WHEN a.emergency = 0 AND a.status <> 'canceled'
+            THEN r.units ELSE 0 END) AS upcomingBooked,
+        SUM(CASE WHEN a.emergency = 0 AND a.status = 'happened'
             THEN r.actual_units_used ELSE 0 END) AS scheduled,
-        SUM(CASE WHEN a.happened = 1 THEN r.actual_units_used ELSE 0 END) AS total
+        SUM(CASE WHEN a.status = 'happened' THEN r.actual_units_used ELSE 0 END) AS total
       FROM appointments AS a
       JOIN appointment_supplies AS r ON r.appointment_id = a.id
       WHERE r.supply_id = ?
       GROUP BY day ORDER BY day`,
     )
     .all(supplyId) as (DayTotals & { day: string })[];
-  return new Map(
-    rows.map((r) => [
-      r.day,
-      { booked: r.booked, scheduled: r.scheduled, total: r.total },
-    ]),
-  );
+  return new Map(rows.map(({ day, ...totals }) => [day, totals]));
 }
 
 /** Latest date on which any platelet use was recorded. */
@@ -57,10 +57,23 @@ export function latestRecordedDay(sql: DatabaseSync, supplyId: number) {
     .prepare(
       `SELECT MAX(substr(a.date_time, 1, 10)) AS day FROM appointments AS a
       JOIN appointment_supplies AS r ON r.appointment_id = a.id
-      WHERE r.supply_id = ? AND a.happened = 1`,
+      WHERE r.supply_id = ? AND a.status = 'happened'`,
     )
     .get(supplyId) as { day: string | null } | undefined;
   return row?.day ?? undefined;
+}
+
+/** Empty dates in the recent history, including dates before the first record. */
+export function missingRecentDays(
+  days: Map<string, DayTotals>,
+  upTo: string,
+): string[] {
+  const missing = [];
+  for (let offset = 1 - LEVEL_DAYS; offset <= 0; offset++) {
+    const day = addDays(upTo, offset);
+    if (!days.has(day)) missing.push(day);
+  }
+  return missing;
 }
 
 /** One row per day from the first platelet record through `upTo`; days with no records count as 0. */

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import {
   dailyHistory,
   latestRecordedDay,
+  missingRecentDays,
   plateletDays,
   plateletSupplyId,
   unitsOnHand,
@@ -13,6 +14,7 @@ import {
   addDays,
   COVERAGE_LEVELS,
   DEFAULT_COVERAGE,
+  LEVEL_DAYS,
   NO_DELIVERY_WEEKDAY,
   recommendFromHistory,
   weekday,
@@ -94,11 +96,15 @@ export default async function PlateletOrderPage({
         : undefined;
 
   const days = plateletDays(sql, supplyId);
+  const missingDays = missingRecentDays(days, date);
   const tomorrow = addDays(date, 1);
   const covers =
     weekday(tomorrow) === 5 ? [tomorrow, addDays(tomorrow, 1)] : [tomorrow];
   const booked = Object.fromEntries(
-    covers.map((d) => [d, days.get(d)?.booked ?? 0]),
+    covers.map((d) => {
+      const day = days.get(d);
+      return [d, (d <= latest ? day?.booked : day?.upcomingBooked) ?? 0];
+    }),
   );
   const bookedUnits = covers.reduce((n, d) => n + booked[d], 0);
 
@@ -119,10 +125,10 @@ export default async function PlateletOrderPage({
   // Whole units: tonight's shelf plus the order (the order is already rounded), or the rounded target
   // when the shelf count is unknown.
   const stockToReach =
-    rec && (onHand === undefined ? Math.round(rec.order_up_to) : onHand + rec.order);
+    rec && (onHand === undefined ? Math.ceil(rec.order_up_to) : onHand + rec.order);
   const model = result?.model;
   const noDelivery = weekday(tomorrow) === NO_DELIVERY_WEEKDAY;
-  const actual = covers.every((d) => d <= latest)
+  const actual = covers.every((d) => d <= latest && days.has(d))
     ? covers.reduce((n, d) => n + (days.get(d)?.total ?? 0), 0)
     : undefined;
 
@@ -163,6 +169,14 @@ export default async function PlateletOrderPage({
         <Button type="submit">Recommend</Button>
       </form>
 
+      {missingDays.length > 0 && (
+        <p className="report-message" role="status">
+          No platelet records for {missingDays.length} of the {LEVEL_DAYS} days
+          ending {date}. Missing dates within the forecast history count as zero
+          use.
+        </p>
+      )}
+
       {problem ? (
         <p className="report-message" role="alert">
           {problem}
@@ -200,7 +214,7 @@ export default async function PlateletOrderPage({
             <p className="platelet-sentence">
               {onHand === undefined
                 ? `Enter the units on the shelf that evening to get the order. Target stock: ${stockToReach} units.`
-                : `${bookedUnits} booked × ${Math.round(model.useRate * 100)}% used = ${fmt(rec.expected_booked)}, + ${fmt(rec.expected_emergency)} emergency + ${fmt(rec.safety_stock)} safety stock (${coverage} coverage) − ${onHand} on the shelf = order ${rec.order}`}
+                : `The target combines ${fmt(rec.expected_booked)} booked, ${fmt(rec.expected_emergency)} emergency and ${fmt(rec.safety_stock)} safety units at the selected ${coverage} coverage. After subtracting the ${onHand} units on the shelf, the model rounds any shortfall up to a whole unit using the unrounded forecast.`}
             </p>
             <table className="platelet-table">
               <tbody>
@@ -229,11 +243,7 @@ export default async function PlateletOrderPage({
                   <th scope="row">Safety stock</th>
                   <td>{fmt(rec.safety_stock)}</td>
                   <td>
-                    Extra units so the stock covers the day&apos;s use with{" "}
-                    {coverage} coverage
-                    {level.key === DEFAULT_COVERAGE
-                      ? " (recommended: shortages on about 2% of days in testing)"
-                      : ""}
+                    Safety stock at the selected {coverage} coverage level
                   </td>
                 </tr>
                 <tr>

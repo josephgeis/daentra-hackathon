@@ -73,6 +73,36 @@
   },
   {
    "history": "2016-2024",
+   "date": "2024-06-14",
+   "on_hand": 9,
+   "booked": {
+    "2024-06-15": 0,
+    "2024-06-16": 3
+   },
+   "params": {
+    "use_rate": 0.6494426601171358,
+    "dispersion": 1.2633542520647214,
+    "weekday_factor": {
+     "0": 1.0170981143146232,
+     "1": 0.9920567572565397,
+     "2": 1.0111325590220177,
+     "3": 1.0147047938733844,
+     "4": 1.0565576880381762,
+     "5": 1.0271390536827893,
+     "6": 0.9968354497232965
+    }
+   },
+   "order": 18,
+   "covers": [
+    "2024-06-15",
+    "2024-06-16"
+   ],
+   "expected_use": 16.4,
+   "safety_stock": 9.6,
+   "order_up_to": 26.0
+  },
+  {
+   "history": "2016-2024",
    "date": "2024-06-15",
    "on_hand": 5,
    "booked": {
@@ -92,7 +122,7 @@
     }
    },
    "order": 0,
-   "note": "no delivery on Sunday; Saturday's order already covered it"
+   "note": "No delivery on Sunday. Friday's order already covered it."
   },
   {
    "history": "2016-2024",
@@ -240,6 +270,36 @@
   },
   {
    "history": "2023-2024",
+   "date": "2024-06-14",
+   "on_hand": 9,
+   "booked": {
+    "2024-06-15": 0,
+    "2024-06-16": 3
+   },
+   "params": {
+    "use_rate": 0.6387032912645385,
+    "dispersion": 1.294654836517472,
+    "weekday_factor": {
+     "0": 1.0351850039805695,
+     "1": 1.0338631803088618,
+     "2": 1.028371832488106,
+     "3": 1.0314182326013266,
+     "4": 1.01572445290062,
+     "5": 1.035734771647673,
+     "6": 0.9559665036579156
+    }
+   },
+   "order": 17,
+   "covers": [
+    "2024-06-15",
+    "2024-06-16"
+   ],
+   "expected_use": 16.2,
+   "safety_stock": 9.6,
+   "order_up_to": 25.8
+  },
+  {
+   "history": "2023-2024",
    "date": "2024-06-15",
    "on_hand": 5,
    "booked": {
@@ -259,7 +319,7 @@
     }
    },
    "order": 0,
-   "note": "no delivery on Sunday; Saturday's order already covered it"
+   "note": "No delivery on Sunday. Friday's order already covered it."
   },
   {
    "history": "2023-2024",
@@ -309,7 +369,7 @@
      "6": 0.9666502287631819
     }
    },
-   "order": 17,
+   "order": 18,
    "covers": [
     "2024-11-29"
    ],
