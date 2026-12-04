@@ -1,0 +1,146 @@
+# Using the platelet order model
+
+`platelets/src/forecast.py` recommends how many platelet units to order each evening for next-morning delivery.
+It is the "Our forecast" policy in the charts (`platelets/outputs/figures/`): it reads the appointment calendar,
+follows the recent weekday pattern of emergency use, and adds a safety buffer.
+
+Requirements: Python 3.10+ with `pandas` and `numpy` (`pip install -r requirements.txt` from the repo root).
+
+## Quick start
+
+Try it on the simulated hospital:
+
+```
+python platelets/src/forecast.py --demo --date 2024-06-11 --on-hand 7 --booked 14
+```
+```
+         order: 20
+        covers: ['2024-06-12']
+  expected_use: 16.8
+  safety_stock: 9.7
+   order_up_to: 26.5
+       on_hand: 7
+```
+
+This reads: on the evening of June 11 there are 7 usable units on the shelf and 14 units booked for June 12.
+The model expects about 17 units to be used, adds about 10 units of safety stock, and orders 20 to reach 27.
+
+On your own data:
+
+```
+python platelets/src/forecast.py --history my_history.csv --date 2024-06-14 --on-hand 9 --booked 12 3
+```
+
+| Option | Meaning |
+|---|---|
+| `--history` | CSV of daily history (format below) |
+| `--date` | Evening the order is placed. Default: the last day in the history |
+| `--on-hand` | Usable units on the shelf that evening |
+| `--booked` | Units booked for tomorrow. On a Friday, give two numbers: Saturday and Sunday |
+| `--safety-z` | Size of the safety buffer (default 2.1; see "Choosing the safety buffer") |
+| `--demo` | Use the simulated hospital's history instead of `--history` |
+
+Deliveries follow the simulation's rules: one delivery each morning, none on Sunday. A Friday-evening order
+therefore covers Saturday and Sunday. A Saturday-evening order returns `order: 0`.
+
+## Input format
+
+One row per day, consecutive days with no gaps, at least 30 days (a year or more is better):
+
+| Column | Meaning |
+|---|---|
+| `date` | `YYYY-MM-DD` |
+| `units_total` | Platelet units transfused that day |
+| `units_scheduled` | Of those, units given to booked (scheduled) patients |
+| `units_booked` | Units booked for that day as of the evening before |
+
+```csv
+date,units_total,units_scheduled,units_booked
+2024-06-10,12,6,9
+2024-06-11,9,5,7
+```
+
+A blood bank's information system and the infusion or transfusion schedule usually hold all four. The model
+treats `units_total - units_scheduled` as emergency use.
+
+## Python
+
+```python
+import sys; sys.path.insert(0, "platelets/src")
+import pandas as pd
+from forecast import PlateletForecaster
+
+history = pd.read_csv("my_history.csv")
+model = PlateletForecaster(safety_z=2.1).fit(history)
+
+rec = model.recommend_order(history, order_date="2024-06-14", on_hand=9,
+                            booked={"2024-06-15": 12, "2024-06-16": 3})
+rec["order"]            # units to order tonight
+model.predict(history, "2024-06-12", booked=14)   # (expected units, standard deviation) for one day
+```
+
+`fit` learns three things from the history:
+
+- `use_rate`: the share of booked units that actually get transfused.
+- `weekday_factor`: how emergency use on each weekday compares with the recent average.
+- `dispersion`: how far actual use typically lands from the forecast. This is measured out of sample on the
+  last year of the history (or from `calibrate_from=`).
+
+## How it decides
+
+For each day the delivery must cover:
+
+```
+expected  = use_rate × units booked  +  weekday_factor × average emergency use over the 28 days ending 2 days before
+sd        = sqrt(dispersion × expected)
+order     = max(0, total expected + safety_z × combined sd − units on hand)
+```
+
+The 28-day window ends 2 days before the target day, so the Friday order for Sunday never uses data it
+wouldn't have.
+
+## Choosing the safety buffer
+
+`safety_z` trades waste against shortages. Higher means fewer shortages and more expired units. The default
+2.1 is the least-waste value that kept shortages to 2% of days or fewer in **2023**, with the model fit on
+2016–2022. To choose one for your own hospital:
+
+```python
+from forecast import choose_safety_z
+z = choose_safety_z(history, year=2023)   # fits on years before 2023, replays 2023, returns the best z
+```
+
+To replay any period through the inventory simulator and see the waste and shortages:
+
+```python
+from forecast import backtest
+model = PlateletForecaster().fit(history[history.date < "2024-01-01"], calibrate_from="2023-01-01")
+backtest(history, "2024-01-01", "2024-12-31", safety_z=2.1, model=model)
+```
+
+## How well it does (simulated)
+
+Simulated 400-bed hospital, test year 2024. The model was fit on 2016–2023 and the buffer chosen on 2023, so 2024
+was not used to tune anything:
+
+| | Value |
+|---|---|
+| Units ordered | 4,113 |
+| Units expired | 29 (0.7% of units ordered) |
+| Days with a shortage | 8 (2.2% of days) |
+| Units short | 24 |
+| Average units on the shelf at night | 9.4 |
+
+For comparison, a monthly-reset par level wastes about 155–257 units a year in the same simulation (see
+`README.md`). These are simulation results, not measured savings at a real hospital. The hospital's demand is
+simulated and calibrated to published data.
+
+## Limits
+
+- **Simulation rules:** next-morning delivery and no Sunday delivery are assumptions. Units arrive with 2–4 days
+  of shelf life left. A hospital with a different supplier schedule needs those rules changed in `recommend_order`.
+- **Not modelled:** blood-group matching, irradiated or CMV-safe units, and pathogen-reduced products.
+- **Emergency surges:** a massive transfusion protocol activation can still cause a shortage. The model plans for
+  typical days, not single catastrophic events.
+- **No flu or weather input.** Testing showed they don't reduce waste at this hospital's scale (README,
+  sensitivity checks).
