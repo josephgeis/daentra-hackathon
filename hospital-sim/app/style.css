@@ -630,14 +630,41 @@ a.nav-item {
   text-align: left;
   vertical-align: top;
 }
+.platelet-table tbody > tr:first-child > :is(th, td) {
+  padding-block: 6px;
+  font-size: 0.8rem;
+}
 .platelet-table th {
   font-weight: 600;
 }
 .platelet-table td:nth-child(2) {
+  text-align: right;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   white-space: nowrap;
 }
 .platelet-table td:last-child {
   color: var(--muted);
+}
+
+.platelet-table .platelet-input-row :is(th, td:nth-child(2)) {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.platelet-table .platelet-subtotal {
+  background: #f2f6f4;
+}
+
+.platelet-table :is(.platelet-subtotal, .platelet-total) :is(th, td) {
+  border-top: 2px solid var(--teal);
+}
+
+.platelet-table .platelet-total {
+  background: #e3f2ec;
+}
+
+.platelet-table .platelet-total :is(th, td:nth-child(2)) {
+  font-size: 1.05rem;
+  font-weight: 750;
 }

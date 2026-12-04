@@ -44,6 +44,7 @@ export type Recommendation = {
   expected_emergency: number;
   safety_stock: number;
   order_up_to: number;
+  target_stock: number;
   on_hand: number;
   note?: string;
 };
@@ -201,6 +202,7 @@ export class PlateletForecaster {
       expected_emergency: 0,
       safety_stock: 0,
       order_up_to: 0,
+      target_stock: 0,
       on_hand: onHand,
     };
     if (weekday(tomorrow) === NO_DELIVERY_WEEKDAY)
@@ -226,6 +228,7 @@ export class PlateletForecaster {
       ),
       safety_stock: round1(this.safetyZ * sd),
       order_up_to: round1(target),
+      target_stock: Math.ceil(target),
       on_hand: onHand,
     };
   }

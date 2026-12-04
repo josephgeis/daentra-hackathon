@@ -124,8 +124,7 @@ export default async function PlateletOrderPage({
   const rec = result?.recommendation;
   // Whole units: tonight's shelf plus the order (the order is already rounded), or the rounded target
   // when the shelf count is unknown.
-  const stockToReach =
-    rec && (onHand === undefined ? Math.ceil(rec.order_up_to) : onHand + rec.order);
+
   const model = result?.model;
   const noDelivery = weekday(tomorrow) === NO_DELIVERY_WEEKDAY;
   const actual = covers.every((d) => d <= latest && days.has(d))
@@ -202,8 +201,8 @@ export default async function PlateletOrderPage({
               <strong>{fmt(rec.expected_use)} units</strong>
             </div>
             <div className="metric">
-              <span className="metric-label">Stock to reach</span>
-              <strong>{stockToReach} units</strong>
+              <span className="metric-label">Target Stock</span>
+              <strong>{rec.target_stock} units</strong>
             </div>
           </section>
 
@@ -211,11 +210,6 @@ export default async function PlateletOrderPage({
             <div className="grid-toolbar">
               <h2>Why: order for {covers.map(longDate).join(" and ")}</h2>
             </div>
-            <p className="platelet-sentence">
-              {onHand === undefined
-                ? `Enter the units on the shelf that evening to get the order. Target stock: ${stockToReach} units.`
-                : `The target combines ${fmt(rec.expected_booked)} booked, ${fmt(rec.expected_emergency)} emergency and ${fmt(rec.safety_stock)} safety units at the selected ${coverage} coverage. After subtracting the ${onHand} units on the shelf, the model rounds any shortfall up to a whole unit using the unrounded forecast.`}
-            </p>
             <table className="platelet-table">
               <tbody>
                 <tr>
@@ -223,7 +217,7 @@ export default async function PlateletOrderPage({
                   <td>{bookedUnits}</td>
                   <td>{covers.map((d) => `${d}: ${booked[d]}`).join(", ")}</td>
                 </tr>
-                <tr>
+                <tr className="platelet-input-row">
                   <th scope="row">Booked units expected to be used</th>
                   <td>{fmt(rec.expected_booked)}</td>
                   <td>
@@ -231,7 +225,7 @@ export default async function PlateletOrderPage({
                     transfused in this hospital&apos;s history
                   </td>
                 </tr>
-                <tr>
+                <tr className="platelet-input-row">
                   <th scope="row">Expected emergency use</th>
                   <td>{fmt(rec.expected_emergency)}</td>
                   <td>
@@ -239,16 +233,30 @@ export default async function PlateletOrderPage({
                     the day of the week
                   </td>
                 </tr>
-                <tr>
+                <tr className="platelet-input-row">
                   <th scope="row">Safety stock</th>
                   <td>{fmt(rec.safety_stock)}</td>
                   <td>
                     Safety stock at the selected {coverage} coverage level
                   </td>
                 </tr>
+                <tr className="platelet-subtotal">
+                  <th scope="row">Target Stock</th>
+                  <td>{rec.target_stock}</td>
+                  <td>
+                    Minimum whole units needed to cover expected use and safety
+                    stock
+                  </td>
+                </tr>
                 <tr>
                   <th scope="row">Units on the shelf tonight</th>
-                  <td>{onHand ?? "—"}</td>
+                  <td>
+                    {onHand === undefined
+                      ? "—"
+                      : onHand < 0
+                        ? `+ ${-onHand}`
+                        : `− ${onHand}`}
+                  </td>
                   <td>
                     {onHandParam
                       ? "Entered"
@@ -257,17 +265,24 @@ export default async function PlateletOrderPage({
                         : "Enter the count for this evening"}
                   </td>
                 </tr>
-                {actual !== undefined && (
-                  <tr>
-                    <th scope="row">Actually used (recorded)</th>
-                    <td>{actual}</td>
-                    <td>
-                      For checking a past evening; the model did not see it
-                    </td>
-                  </tr>
-                )}
               </tbody>
+              <tfoot>
+                <tr className="platelet-total">
+                  <th scope="row">Units to Order</th>
+                  <td>{onHand === undefined ? "—" : rec.order}</td>
+                  <td>
+                    {onHand === undefined
+                      ? "Enter the shelf count to calculate the order"
+                      : "Any shortfall rounds up to a whole unit using the full forecast precision"}
+                  </td>
+                </tr>
+              </tfoot>
             </table>
+            {actual !== undefined && (
+              <p className="platelet-sentence">
+                Actually used (recorded) — {actual} units
+              </p>
+            )}
           </section>
         </>
       )}
