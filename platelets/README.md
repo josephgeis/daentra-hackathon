@@ -146,6 +146,24 @@ The single-coverage-level model is close to the limit set by random daily demand
 from operations the simulator doesn't model: fresher units on Saturday deliveries, passing near-expiry units to
 a larger hospital, or an emergency same-day top-up.
 
+**Ordering two days ahead** (`src/two_day.py` → `outputs/two_day_summary.csv`). Each evening's order covers
+tomorrow *and* the day after (a Friday order covers Saturday to Monday), still with daily deliveries. Mean of 5
+booking scenarios × 3 seeds:
+
+| | 1 day (current) | 2 days ahead |
+|---|---|---|
+| Tuned on 2023, scored on 2024: units expired / shortage days / units short | 43.9 / 7.9 / 20.3 | 42.5 / 8.2 / 24.4 |
+| Least waste on 2024 with shortages on ≤3 days | 69 | 97 |
+| … ≤5 days | 57 | 66 |
+| … ≤7 days | 45 | 51 |
+| … ≤10 days | 37 | 35 |
+
+At the 2% target it ties: tuning gives the two-day policy a negative safety stock that cancels most of the
+extra day. For fewer shortages it costs 15–41% more waste. Units arrive with only 2–4 days of life, so stock
+bought a day early is older when used; tomorrow's order covers the day after anyway; and day-two demand is
+harder to forecast. With daily deliveries, a higher coverage level on tomorrow's order is the cheaper way to cut
+shortages (chart 10). Ordering further ahead is only needed where deliveries are less frequent.
+
 ### What holds up
 1. **Against a realistic, monthly-retuned par level, the calendar-based forecast cuts expired platelets by
    77–88%** under realistic booking rates, 65% in the pessimistic scenario and 70% when a quarter of bookings
@@ -183,6 +201,7 @@ python platelets/src/sensitivity.py           # flu/weather sweep (~12 min)
 python platelets/src/calendar_sensitivity.py  # booked-vs-used sweep (~3 min)
 python platelets/src/make_figures.py          # charts -> outputs/figures (~20 s)
 python platelets/src/improvements.py          # safety-stock-shape experiments (~10 min)
+python platelets/src/two_day.py               # ordering two days ahead (~3 min)
 ```
 
 ## Not used: MIMIC-IV demo

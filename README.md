@@ -49,7 +49,8 @@ Read these with the caveats:
 5. **Flu and weather were tested and dropped.** Machine-learning models with flu and weather never beat the simple
    weekday average, even at twice the original effect sizes.
 6. **What didn't help.** A separate Saturday coverage level, per-weekday uncertainty and shelf-life-aware stock counting
-   did not beat a single coverage level. The model is close to the limit set by random daily demand.
+   did not beat a single coverage level, and ordering two days ahead cost more waste for the same shortages.
+   The model is close to the limit set by random daily demand.
 
 Full methods, tables and sources: [`platelets/README.md`](platelets/README.md).
 

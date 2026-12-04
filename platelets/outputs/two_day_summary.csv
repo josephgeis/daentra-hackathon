@@ -1,0 +1,11 @@
+scenario,policy,z_from_2023,units_expired,waste_pct,shortage_days,short_units,avg_on_hand,least_expired_at_<=3_short_days,least_expired_at_<=5_short_days,least_expired_at_<=7_short_days,least_expired_at_<=10_short_days
+as written,1 day (current),2.2,27.33,0.67,8.33,24.0,9.81,62.33,58.33,36.0,27.33
+as written,2 days ahead,-0.37,35.0,0.87,8.67,29.0,10.81,120.33,59.67,45.33,28.0
+Wales audit (~77% used),1 day (current),2.13,23.0,0.54,9.0,24.33,9.58,44.0,38.0,28.33,20.0
+Wales audit (~77% used),2 days ahead,-0.43,27.33,0.64,8.0,27.0,11.34,77.33,53.67,32.33,14.33
+Parkland no-shows (16% outpt),1 day (current),2.23,46.33,1.15,7.0,19.0,10.07,42.67,37.33,29.0,27.0
+Parkland no-shows (16% outpt),2 days ahead,-0.4,29.67,0.74,8.67,24.0,10.51,60.67,44.0,39.0,28.0
+pessimistic (~50% used),1 day (current),2.33,58.0,1.57,5.67,13.67,10.5,81.67,67.33,47.67,39.67
+pessimistic (~50% used),2 days ahead,-0.1,67.67,1.82,4.67,11.67,11.09,97.33,71.33,49.33,36.67
+chaotic (25% cancel),1 day (current),2.2,65.0,1.99,9.67,20.67,9.26,112.67,85.33,82.0,70.0
+chaotic (25% cancel),2 days ahead,-0.23,53.0,1.63,11.0,30.33,9.22,131.33,100.33,91.0,68.0
