@@ -13,7 +13,7 @@ numbers below were learned from the simulated hospital's 2016–2023 history.
 expected use = 0.65 × units booked for tomorrow
              + weekday factor × average emergency use over the last 28 days
 safety stock = 2.1 × √(1.11 × expected use)
-order        = expected use + safety stock − units already on the shelf
+order        = max(0, ceil(expected use + safety stock − units already on the shelf))
 ```
 
 ## The weights
@@ -24,7 +24,7 @@ order        = expected use + safety stock − units already on the shelf
 | **Emergency level** | 28-day average, ending 2 days ago | Each of the last 28 days counts equally (1/28 each). The 2-day gap means a Friday order never relies on data it wouldn't have yet. | [`forecast.py:36`](src/forecast.py#L36), [`forecast.py:52-58`](src/forecast.py#L52-L58) |
 | **Weekday factor** | Mon 1.02, Tue 0.99, Wed 1.01, Thu 1.02, **Fri 1.06**, Sat 1.02, Sun 1.01 | Scales the emergency average by day of the week. Fridays run about 6% above average. | [`forecast.py:84-86`](src/forecast.py#L84-L86) |
 | **Dispersion** | 1.11 | How far real use lands from the forecast, measured on a year the model wasn't fitted on. | [`forecast.py:73-79`](src/forecast.py#L73-L79) |
-| **Safety z** | 2.1 | How many "spreads" of extra stock to hold. Chosen on 2023 as the least waste that kept shortages to 2% of days or fewer. | [`forecast.py:38`](src/forecast.py#L38) |
+| **Safety z** | 2.1 | How many "spreads" of extra stock to hold. The default comes from the original nearest-unit simulation. | [`forecast.py`](src/forecast.py) |
 
 Where the parts are combined:
 
@@ -47,7 +47,7 @@ The model gives **zero weight to flu, weather and holidays**. We tested them, an
 | **Expected use** | 9.1 + 7.7 | **16.8** |
 | Safety stock | 2.1 × √(dispersion × 16.8) | 9.7 |
 | Target stock | 16.8 + 9.7 | 26.5 |
-| **Order** | 26.5 − 7 on shelf | **20** |
+| **Order** | Round up after subtracting 7 on the shelf | **20** |
 
 ## Example 2: a Friday evening
 
@@ -60,7 +60,9 @@ this one order has to cover both days.
 | Emergency part, Saturday plus Sunday | 14.4 |
 | **Expected use** | **24.2** |
 | Safety stock for two days | 11.6 |
-| **Order**: 24.2 + 11.6 − 9 | **27** |
+| **Order**: Round up after subtracting 9 on the shelf | **27** |
+
+The model uses full precision for the final order. The tables show the parts rounded to one decimal place.
 
 The safety stock for two days is only about 20% bigger than for one day, not double. Random ups and downs on
 two separate days partly cancel out.

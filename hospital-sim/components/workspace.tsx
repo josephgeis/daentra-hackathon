@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Button } from "./ui/button";
 import {
+  appointmentStatuses,
   inputType,
   usageFields,
   totalUnits,
@@ -129,7 +130,7 @@ function RecordDialog({
           inputType(field) === "number" ||
           references[field] ||
           field === "confirmed" ||
-          field === "happened"
+          field === "emergency"
             ? Number(val)
             : val,
         ];
@@ -309,16 +310,29 @@ function RecordDialog({
                           </option>
                         ))}
                       </select>
-                    ) : field === "confirmed" || field === "happened" ? (
+                    ) : field === "status" ? (
+                      <select
+                        name={field}
+                        defaultValue={action.row?.status ?? "booked"}
+                      >
+                        {Object.entries(appointmentStatuses).map(
+                          ([value, label]) => (
+                            <option key={value} value={value}>
+                              {label}
+                            </option>
+                          ),
+                        )}
+                      </select>
+                    ) : field === "confirmed" || field === "emergency" ? (
                       <select
                         name={field}
                         defaultValue={action.row?.[field] ?? 0}
                       >
                         <option value={0}>
-                          {field === "happened" ? "No" : "Pending"}
+                          {field === "emergency" ? "No" : "Pending"}
                         </option>
                         <option value={1}>
-                          {field === "happened" ? "Yes" : "Confirmed"}
+                          {field === "emergency" ? "Yes" : "Confirmed"}
                         </option>
                       </select>
                     ) : field === "actual_units_used" ||
@@ -493,7 +507,8 @@ export default function Workspace({
                 ? linkedLabel(references[field], rel, data)
                 : "#" + row[field];
             }
-            if (field === "happened") return row[field] ? "Yes" : "No";
+            if (field === "emergency") return row[field] ? "Yes" : "No";
+            if (field === "status") return appointmentStatuses[row[field]];
             if (field === "lot_ids")
               return (
                 Object.entries(JSON.parse(String(row[field])))
@@ -523,7 +538,7 @@ export default function Workspace({
                   ) : null,
               }
             : {}),
-          ...(field === "confirmed" || field === "happened"
+          ...(field === "confirmed" || field === "status"
             ? {
                 cellRenderer: (p: CustomCellRendererProps<Row>) => (
                   <span className={"status " + String(p.value).toLowerCase()}>
@@ -576,8 +591,9 @@ export default function Workspace({
     ],
     [table, data, appointment],
   );
-  const total = data.appointments.length,
-    confirmed = data.appointments.filter((r) => r.confirmed).length;
+  const booked = data.appointments.filter((row) => row.status === "booked");
+  const total = booked.length,
+    confirmed = booked.filter((row) => row.confirmed).length;
   const metrics = [
     { label: "Scheduled appointments", value: total, Icon: CalendarDays },
     { label: "Confirmed", value: confirmed, Icon: CalendarCheck2 },
@@ -626,7 +642,7 @@ export default function Workspace({
                   <dd>{dateLabel(String(appointment.date_time))}</dd>
                 </div>
                 <div>
-                  <dt>Status</dt>
+                  <dt>Confirmation</dt>
                   <dd>
                     <span
                       className={
@@ -639,8 +655,12 @@ export default function Workspace({
                   </dd>
                 </div>
                 <div>
-                  <dt>Appointment happened</dt>
-                  <dd>{appointment.happened ? "Yes" : "No"}</dd>
+                  <dt>Status</dt>
+                  <dd>{appointmentStatuses[appointment.status]}</dd>
+                </div>
+                <div>
+                  <dt>Emergency</dt>
+                  <dd>{appointment.emergency ? "Yes" : "No"}</dd>
                 </div>
               </dl>
             </section>

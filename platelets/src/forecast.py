@@ -7,7 +7,7 @@ Model, for a target day d:
     emergency(d)  = weekday_factor[weekday(d)] x mean emergency units over the 28 days ending d-2
     expected(d)   = scheduled(d) + emergency(d)
     sd(d)         = sqrt(dispersion x expected(d))
-Order tonight = max(0, expected units for the days this delivery must cover + safety_z x combined sd - units on hand).
+Order tonight = max(0, ceil(expected units for the days this delivery must cover + safety_z x combined sd - units on hand)).
 The Saturday delivery also covers Sunday (no Sunday deliveries), so a Friday-evening order covers 2 days.
 
 Python:
@@ -28,6 +28,7 @@ History columns (one row per day, consecutive days, at least 8 weeks):
 import argparse
 import sys
 from dataclasses import dataclass, field
+from math import ceil
 from pathlib import Path
 
 import numpy as np
@@ -35,7 +36,7 @@ import pandas as pd
 
 LEVEL_DAYS, LAG = 28, 2          # emergency level = mean of the 28 days ending 2 days before the target day
 NO_DELIVERY_WEEKDAY = 6          # Sunday
-DEFAULT_SAFETY_Z = 2.1           # least-waste buffer with shortages <= 2% of days, chosen on 2023 (simulated hospital)
+DEFAULT_SAFETY_Z = 2.1           # default from the original nearest-unit simulation
 
 
 def _prep(history):
@@ -108,14 +109,14 @@ class PlateletForecaster:
         t = pd.Timestamp(order_date)
         tomorrow = t + pd.Timedelta(days=1)
         if tomorrow.dayofweek == NO_DELIVERY_WEEKDAY:
-            return {"order": 0, "note": "no delivery on Sunday; Saturday's order already covered it"}
+            return {"order": 0, "note": "No delivery on Sunday. Friday's order already covered it."}
         days = [tomorrow] + ([tomorrow + pd.Timedelta(days=1)] if tomorrow.dayofweek == 5 else [])
         booked = {pd.Timestamp(k): v for k, v in (booked or {}).items()}
         parts = [self.predict(history, d, booked.get(d, 0)) for d in days]
         expected = sum(m for m, _ in parts)
         sd = float(np.sqrt(sum(s ** 2 for _, s in parts)))
         target = expected + self.safety_z * sd
-        return {"order": int(max(0, round(target - on_hand))), "covers": [d.date().isoformat() for d in days],
+        return {"order": max(0, ceil(target - on_hand)), "covers": [d.date().isoformat() for d in days],
                 "expected_use": round(float(expected), 1), "safety_stock": round(float(self.safety_z * sd), 1),
                 "order_up_to": round(float(target), 1), "on_hand": on_hand}
 
@@ -141,7 +142,8 @@ def backtest(history, start, end, safety_z, model):
 
     def pol(i, c):
         hz = c["horizon"]
-        return fc[i + 1:i + 1 + hz].sum() + safety_z * np.sqrt((sd[i + 1:i + 1 + hz] ** 2).sum())
+        # Stock on hand is counted in whole units, so ceiling the target gives the same order.
+        return ceil(fc[i + 1:i + 1 + hz].sum() + safety_z * np.sqrt((sd[i + 1:i + 1 + hz] ** 2).sum()))
     _, s = inv.simulate_policy(feats, pol, start, end)
     return s
 

@@ -5,16 +5,18 @@
 // What it writes (dates are the simulation's own, 2023-01-01 .. 2024-12-31; nothing is shifted):
 //   * the supply "Platelets (apheresis unit)" and a small pool of fictional patients
 //   * every booked platelet transfusion from appointments.csv as an appointment with a platelet requirement
-//     (cancelled bookings: confirmed = 0, happened = 0; booked but not transfused: happened = 1, 0 used)
+//     (completed bookings use their final happened/canceled status, including visits with zero use)
 //   * each day's emergency platelet use from daily_demand.csv as "Emergency: ..." appointments, one per
-//     category with use that day (confirmed = 0, happened = 1)
+//     category with use that day (emergency = 1, status = happened)
 //   * inventory lots: each evening's order is the platelet model's recommendation (safety z 2.1, fit nightly
 //     on the history up to that evening), delivered next morning (none on Sunday) in lots of 2-4 days of
 //     shelf life. Units are issued oldest-first; leftovers are recorded as disposed on their expiration
 //     date. A shortfall is covered by a same-day STAT lot.
 // The last recorded day is 2024-12-30. Bookings for 2024-12-31 are loaded but have not happened yet, and
 // no order is placed on the evening of 2024-12-30, so the app opens on that evening's order decision.
-// Runs once per database (marker row in demo_seeds).
+// The source has no cancellation timestamps. Replay orders use the original booked totals and
+// bookings on 2024-12-31 remain booked as of the decision.
+// Marker rows in demo_seeds prevent duplicate loads and repeat upgrades.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { db } from "../lib/db.ts";
@@ -100,6 +102,13 @@ const bookedOn = new Map(history.map((h) => [h.date, h.units_booked]));
 const bookings = readCsv("appointments.csv").filter(
   (r) => r.appt_date >= START && r.appt_date <= END,
 );
+const slots: Record<string, number> = {};
+const scheduled = bookings.map((row) => {
+  const [memo, base] = scheduledMemo[row.type];
+  const key = `${row.appt_date}:${row.type}`;
+  const slot = (slots[key] = (slots[key] ?? -1) + 1);
+  return { row, memo, dateTime: at(row.appt_date, base + 20 * slot) };
+});
 const demand = new Map(
   readCsv("daily_demand.csv")
     .filter((r) => r.date >= START && r.date <= LAST_DONE)
@@ -113,7 +122,54 @@ try {
   const marker = sql
     .prepare("INSERT OR IGNORE INTO demo_seeds VALUES (?)")
     .run("platelet-history-v1");
+  const statusMarker = sql
+    .prepare("INSERT OR IGNORE INTO demo_seeds VALUES (?)")
+    .run("platelet-history-status-v1");
   if (!marker.changes) {
+    if (statusMarker.changes) {
+      const matches = sql.prepare(
+        `SELECT a.id, a.status, a.confirmed, p.name, p.birthdate,
+          r.actual_units_used, r.lot_ids
+        FROM appointments AS a
+        JOIN patients AS p ON p.id = a.patient
+        JOIN appointment_supplies AS r ON r.appointment_id = a.id
+        WHERE a.memo = ? AND a.date_time = ? AND a.emergency = 0
+          AND r.supply_id = ? AND r.units = ?`,
+      );
+      const cancel = sql.prepare(
+        "UPDATE appointments SET status = 'canceled' WHERE id = ?",
+      );
+      const supplyId = plateletSupplyId(sql);
+      let recovered = 0;
+      if (supplyId !== undefined)
+        for (const { row, memo, dateTime } of scheduled) {
+          if (row.appt_date > LAST_DONE || row.cancelled !== "1") continue;
+          const candidates = matches.all(
+            memo,
+            dateTime,
+            supplyId,
+            Number(row.units_booked),
+          );
+          const [candidate] = candidates;
+          if (
+            candidates.length !== 1 ||
+            candidate.status !== "booked" ||
+            candidate.confirmed !== 0 ||
+            candidate.actual_units_used !== 0 ||
+            candidate.lot_ids !== "{}" ||
+            !patients.some(
+              ([name, , , birthdate]) =>
+                candidate.name === name && candidate.birthdate === birthdate,
+            )
+          )
+            continue;
+          cancel.run(candidate.id);
+          recovered++;
+        }
+      console.log(
+        `Recovered ${recovered} canceled bookings from the original platelet seed.`,
+      );
+    }
     console.log("Platelet history is already loaded in this database.");
   } else {
     const supplyId =
@@ -133,7 +189,7 @@ try {
     const patient = () => pool[nextPatient++ % pool.length];
 
     const addAppointment = sql.prepare(
-      "INSERT INTO appointments(memo,patient,date_time,confirmed,happened) VALUES (?,?,?,?,?)",
+      "INSERT INTO appointments(memo,patient,date_time,confirmed,emergency,status) VALUES (?,?,?,?,?,?)",
     );
     const addRequirement = sql.prepare(
       "INSERT INTO appointment_supplies(appointment_id,supply_id,units,actual_units_used,lot_ids) VALUES (?,?,?,?,?)",
@@ -192,26 +248,27 @@ try {
       const done = day <= LAST_DONE;
       if (deliveries.has(day)) receive(day, deliveries.get(day)!);
       shortToday = 0;
-      const todays = bookings.filter((b) => b.appt_date === day);
-      const slot: Record<string, number> = {};
-      for (const b of todays) {
-        const [memo, base] = scheduledMemo[b.type];
-        const k = (slot[b.type] = (slot[b.type] ?? -1) + 1);
-        const cancelled = b.cancelled === "1";
-        const happened = done && !cancelled ? 1 : 0;
+      const todays = scheduled.filter(({ row }) => row.appt_date === day);
+      for (const { row, memo, dateTime } of todays) {
+        const status = !done
+          ? "booked"
+          : row.cancelled === "1"
+            ? "canceled"
+            : "happened";
         const id = addAppointment.run(
           memo,
           patient(),
-          at(day, base + 20 * k),
-          cancelled ? 0 : 1,
-          happened,
+          dateTime,
+          status === "canceled" ? 0 : 1,
+          0,
+          status,
         ).lastInsertRowid;
-        const used = happened ? Number(b.units_transfused) : 0;
+        const used = status === "happened" ? Number(row.units_transfused) : 0;
         const lotsUsed = used ? issue(day, used) : {};
         addRequirement.run(
           id,
           supplyId,
-          Number(b.units_booked),
+          Number(row.units_booked),
           used,
           JSON.stringify(lotsUsed),
         );
@@ -227,6 +284,7 @@ try {
             at(day, minutes),
             0,
             1,
+            "happened",
           ).lastInsertRowid;
           addRequirement.run(
             id,

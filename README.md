@@ -16,6 +16,8 @@ and much of that cushion expires.
 
 Simulated 400-bed hospital, test year 2024, mean of 3 simulation seeds. Every policy's safety buffer was chosen on
 2023 (least waste with shortages on at most 2% of days) and then locked, so 2024 was never used for tuning.
+The comparisons below and the archived charts use the original nearest-unit rounding. The current
+recommender rounds up to the next whole unit, with a separate replay in [the model usage guide](platelets/USAGE.md#how-well-it-does-simulated).
 
 | | Our forecast | Monthly par (typical practice) |
 |---|---|---|

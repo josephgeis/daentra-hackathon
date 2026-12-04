@@ -123,7 +123,7 @@ try {
       }
     }
     const appointment = sql.prepare(
-      "INSERT INTO appointments(patient,date_time,memo,confirmed,happened) VALUES (?,?,?,?,?)",
+      "INSERT INTO appointments(patient,date_time,memo,confirmed,status) VALUES (?,?,?,?,?)",
     );
     const requirement = sql.prepare(
       "INSERT INTO appointment_supplies(appointment_id,supply_id,units,actual_units_used,lot_ids) VALUES (?,?,?,?,?)",
@@ -134,7 +134,7 @@ try {
         localDate(day) + "T" + time,
         memo,
         Number(confirmed),
-        Number(day < 0),
+        day < 0 ? "happened" : "booked",
       ).lastInsertRowid;
       for (const [key, units] of Object.entries(needs)) {
         const supplyId = ids.get(key);

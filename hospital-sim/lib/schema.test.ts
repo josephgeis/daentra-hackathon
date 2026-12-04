@@ -39,6 +39,38 @@ test("SQLite CRUD, input validation and foreign-key relationships", async (t) =>
     rmSync(dir, { recursive: true, force: true });
   });
 
+  const legacy = new DatabaseSync(path);
+  legacy.exec(`CREATE TABLE patients(id INTEGER PRIMARY KEY,name TEXT NOT NULL,weight REAL NOT NULL,height REAL NOT NULL,birthdate TEXT NOT NULL,sex TEXT NOT NULL);
+    CREATE TABLE appointments(id INTEGER PRIMARY KEY,memo TEXT NOT NULL,patient INTEGER NOT NULL REFERENCES patients(id),date_time TEXT NOT NULL,confirmed INTEGER NOT NULL,happened INTEGER NOT NULL DEFAULT 0 CHECK(happened IN (0,1)));
+    CREATE TABLE inventory(id INTEGER PRIMARY KEY,supply_id INTEGER NOT NULL REFERENCES supplies(id),units INTEGER NOT NULL,expiration TEXT NOT NULL,units_used INTEGER NOT NULL DEFAULT 0 CHECK(units_used >= 0),units_disposed INTEGER NOT NULL DEFAULT 0 CHECK(units_disposed >= 0));
+    CREATE TABLE appointment_supplies(id INTEGER PRIMARY KEY,appointment_id INTEGER NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,supply_id INTEGER NOT NULL REFERENCES supplies(id),units INTEGER NOT NULL,actual_units_used INTEGER NOT NULL DEFAULT 0 CHECK(actual_units_used >= 0),lot_ids TEXT NOT NULL DEFAULT '[]' CHECK(json_valid(lot_ids) AND json_type(lot_ids)='array'),UNIQUE(appointment_id,supply_id));
+    INSERT INTO patients VALUES (1,'Legacy patient',68,170,'2000-01-01','Unknown');
+    INSERT INTO appointments VALUES (1,'emergency: legacy',1,'2026-12-31T09:30',0,1),
+      (2,'Routine visit',1,'2027-01-01T09:30',1,0);
+    PRAGMA user_version=1;`);
+  legacy.close();
+  assert.deepEqual(await (await request("GET", "appointments")).json(), [
+    {
+      id: 1,
+      memo: "emergency: legacy",
+      patient: 1,
+      date_time: "2026-12-31T09:30",
+      confirmed: 0,
+      emergency: 1,
+      status: "happened",
+    },
+    {
+      id: 2,
+      memo: "Routine visit",
+      patient: 1,
+      date_time: "2027-01-01T09:30",
+      confirmed: 1,
+      emergency: 0,
+      status: "booked",
+    },
+  ]);
+  db().exec("DELETE FROM appointments; DELETE FROM patients;");
+
   async function exercise(
     table: Table,
     fields: Record<string, unknown>,
@@ -84,11 +116,39 @@ test("SQLite CRUD, input validation and foreign-key relationships", async (t) =>
     { description: "Procedure pack" },
     { description: "Sterile pack" },
   );
-  const appointment_id = await exercise(
-    "appointments",
-    { date_time: "2027-01-01T09:30", memo: "", confirmed: false, patient },
-    { confirmed: 1, happened: 1 },
-  );
+  const appointmentFields = {
+    date_time: "2027-01-01T09:30",
+    memo: "",
+    confirmed: false,
+    patient,
+  };
+  const appointment_id = await exercise("appointments", appointmentFields, {
+    confirmed: 1,
+    emergency: 1,
+    status: "happened",
+  });
+  for (const invalid of [{ status: "pending" }, { emergency: "true" }]) {
+    assert.equal(
+      (
+        await request("PUT", "appointments", appointment_id, {
+          ...appointmentFields,
+          ...invalid,
+        })
+      ).status,
+      400,
+    );
+  }
+  const legacyAppointment = await request("POST", "appointments", undefined, {
+    ...appointmentFields,
+    happened: true,
+  });
+  assert.equal(legacyAppointment.status, 400);
+  assert.match((await legacyAppointment.json()).error, /Use status/);
+  const appointment = await (
+    await request("PUT", "appointments", appointment_id, appointmentFields)
+  ).json();
+  assert.equal(appointment.status, "happened");
+  assert.equal(appointment.emergency, 1);
   const lot = await exercise(
     "inventory",
     { supply_id, units: 0, expiration: "2027-12-31" },
@@ -170,12 +230,16 @@ test("SQLite CRUD, input validation and foreign-key relationships", async (t) =>
       const sql = db();
       sql.exec("SAVEPOINT report_test");
       try {
-        for (const time of ["2027-01-01T23:59", "2027-01-02T00:00"]) {
+        for (const [time, status] of [
+          ["2027-01-01T23:59", "booked"],
+          ["2027-01-02T00:00", "booked"],
+          ["2027-01-02T12:00", "canceled"],
+        ]) {
           const added = sql
             .prepare(
-              "INSERT INTO appointments(patient,date_time,memo,confirmed) VALUES (?,?,'',0)",
+              "INSERT INTO appointments(patient,date_time,memo,confirmed,status) VALUES (?,?,'',0,?)",
             )
-            .run(patient, time);
+            .run(patient, time, status);
           sql
             .prepare(
               "INSERT INTO appointment_supplies(appointment_id,supply_id,units) VALUES (?,?,5)",
