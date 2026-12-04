@@ -37,7 +37,7 @@ python platelets/src/forecast.py --history my_history.csv --date 2024-06-14 --on
 | `--date` | Evening the order is placed. Default: the last day in the history |
 | `--on-hand` | Usable units on the shelf that evening |
 | `--booked` | Units booked for tomorrow. On a Friday, give two numbers: Saturday and Sunday |
-| `--coverage` | Coverage level in percent: the planned chance that the stock covers the day's use (default 98; see "Choosing the coverage level") |
+| `--coverage` | Coverage level in percent: 90, 95, 98, 99, 99.5 or 99.9. The planned chance that the stock covers the day's use (default 98; see "Choosing the coverage level") |
 | `--safety-z` | Advanced: the z behind the coverage level, used instead of `--coverage` (default 2.1 = 98%) |
 | `--demo` | Use the simulated hospital's history instead of `--history` |
 
@@ -103,10 +103,15 @@ wouldn't have.
 ## Choosing the coverage level
 
 The coverage level is the planned chance that the stock covers a day's use. It trades waste against shortages:
-higher coverage means fewer shortages and more expired units. In code it is `safety_z`, the number of typical
-forecast errors of safety stock to hold; `forecast.coverage_to_z(99)` and `forecast.z_to_coverage(2.1)` convert
-between the two. The default, 98% (z = 2.1), is the least-waste value that kept shortages to 2% of days or fewer in **2023**, with the model fit on
-2016–2022. To choose one for your own hospital:
+higher coverage means fewer shortages and more expired units. You can choose 90, 95, 98, 99, 99.5 or 99.9%.
+
+In code the level is `safety_z`: how many typical forecast errors of safety stock to hold. `forecast.COVERAGE_LEVELS`
+lists each level's z, and the app uses the same table. Each z gives its label's coverage, rounded: 99% is z 2.35,
+which is 99.06%. `forecast.coverage_to_z(99)` looks a level up, and `forecast.z_to_coverage(z)` gives the exact
+coverage of any z.
+
+The default, 98% (z 2.1), is the least-waste setting that kept shortages to 2% of days or fewer in **2023**, with
+the model fit on 2016–2022. To choose one for your own hospital:
 
 ```python
 from forecast import choose_safety_z, z_to_coverage

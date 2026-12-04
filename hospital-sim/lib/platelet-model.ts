@@ -17,7 +17,8 @@ export const DEFAULT_SAFETY_Z = 2.1;
 
 // Coverage level: the planned chance that the stock covers the day's use, P(demand <= expected + z x sd)
 // under a normal approximation. Users pick a coverage level; the model works with its z. Each z below is
-// chosen so the label is its coverage rounded (e.g. z 2.1 -> 98.2%, shown as 98%).
+// chosen so the label is its coverage rounded (e.g. z 2.1 -> 98.2%, shown as 98%). platelets/src/forecast.py
+// has the same table (COVERAGE_LEVELS); tests/platelet-model.test.ts fails if the two drift apart.
 export const COVERAGE_LEVELS = [
   { key: "90", label: "90%", z: 1.3 },
   { key: "95", label: "95%", z: 1.65 },

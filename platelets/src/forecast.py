@@ -45,9 +45,19 @@ def z_to_coverage(z):
     return 100 * NormalDist().cdf(z)
 
 
-def coverage_to_z(coverage_pct):
-    """Safety z for a coverage level in percent, e.g. 99 -> 2.33."""
-    return NormalDist().inv_cdf(coverage_pct / 100)
+# The coverage levels users can choose, and the z behind each. One rule: each z gives its label's coverage,
+# rounded (z 2.35 -> 99.06%, shown as 99%). That keeps the recommended 98% at z 2.1, the value tuned on 2023.
+# hospital-sim/lib/platelet-model.ts has the same table; tests/platelet-model.test.ts checks they match.
+COVERAGE_LEVELS = {"90": 1.3, "95": 1.65, "98": 2.1, "99": 2.35, "99.5": 2.6, "99.9": 3.1}
+DEFAULT_COVERAGE = "98"
+
+
+def coverage_to_z(level):
+    """Safety z for a coverage level from COVERAGE_LEVELS, e.g. "99" or 99 -> 2.35."""
+    key = f"{float(level):g}"
+    if key not in COVERAGE_LEVELS:
+        raise ValueError(f"coverage level must be one of {', '.join(COVERAGE_LEVELS)} (percent)")
+    return COVERAGE_LEVELS[key]
 
 
 def _prep(history):
@@ -175,8 +185,8 @@ def main():
     ap.add_argument("--on-hand", type=int, default=0, help="usable units on the shelf tonight")
     ap.add_argument("--booked", type=float, nargs="+", default=[0],
                     help="units booked for tomorrow (and Sunday, if tomorrow is Saturday)")
-    ap.add_argument("--coverage", type=float,
-                    help="coverage level in percent, e.g. 99 (default: 98, the recommended setting)")
+    ap.add_argument("--coverage", choices=list(COVERAGE_LEVELS),
+                    help="coverage level in percent (default: 98, the recommended setting)")
     ap.add_argument("--safety-z", type=float, default=DEFAULT_SAFETY_Z,
                     help="advanced: the z behind the coverage level (default 2.1 = 98%% coverage)")
     ap.add_argument("--demo", action="store_true", help="use the simulated hospital's history")
@@ -188,7 +198,8 @@ def main():
     model = PlateletForecaster(safety_z=z).fit(hist)
     days = [t + pd.Timedelta(days=k + 1) for k in range(len(a.booked))]
     rec = model.recommend_order(hist, t, a.on_hand, dict(zip(days, a.booked)))
-    rec["coverage"] = f"{z_to_coverage(z):.1f}%"
+    level = next((k for k, v in COVERAGE_LEVELS.items() if v == z), None)
+    rec["coverage"] = f"{level}%" if level else f"{z_to_coverage(z):.1f}% (custom z {z})"
     for k, v in rec.items():
         print(f"{k:>14}: {v}")
 
