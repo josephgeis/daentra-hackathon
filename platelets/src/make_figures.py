@@ -35,8 +35,8 @@ POL = {  # internal name -> (display label, colour)
     "calendar + weekday average": ("Our forecast (daily + appointment calendar)", "#1b64be"),
 }
 ORDER = list(POL)
-FOOT = ("Simulated 400-bed hospital, test year 2024, mean of 3 simulation seeds. Each policy uses its "
-        "least-waste safety buffer that keeps shortages to at most 2% of days.")
+FOOT = ("Simulated 400-bed hospital, test year 2024, mean of 3 simulation seeds. Each policy's safety buffer was "
+        "chosen on 2023 (least waste with shortages on at most 2% of days), then locked for 2024.")
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 11, "text.color": TEXT, "axes.labelcolor": TEXT2,
@@ -61,8 +61,9 @@ def save(fig, name):
 
 # ------------------------------------------------------------------ 1. headline bars
 def fig_headline(runs):
-    d = runs[runs.scenario == "as written"].groupby("policy").units_expired.agg(["mean", "min", "max"])
-    d = d.reindex(ORDER)
+    g = runs[runs.scenario == "as written"].groupby("policy")
+    d = g.units_expired.agg(["mean", "min", "max"]).reindex(ORDER)
+    short = g.shortage_days.mean().reindex(ORDER)
     base = d.loc["monthly par (realistic)", "mean"]
     fig, ax = plt.subplots(figsize=(10, 4.6))
     y = np.arange(len(d))[::-1]
@@ -72,17 +73,19 @@ def fig_headline(runs):
         ax.plot([r["min"], r["max"]], [yi, yi], color=TEXT, lw=1, alpha=0.5)  # seed range
         pct = f"{100 * (r['mean'] / base - 1):+.0f}%".replace("-", "−")
         delta = "" if p == "monthly par (realistic)" else f"   {pct} vs monthly par"
-        ax.text(r["max"] + 6, yi, f"{r['mean']:.0f} units{delta}", va="center", fontsize=11,
+        ax.text(r["max"] + 6, yi, f"{r['mean']:.0f} units{delta}   ·  {short[p]:.0f} shortage days",
+                va="center", fontsize=11,
                 fontweight="bold" if p.startswith("calendar") else "normal")
     ax.set_yticks(y, [POL[p][0] for p in d.index])
-    ax.set_xlim(0, d["max"].max() * 1.55)
+    ax.set_xlim(0, d["max"].max() * 1.85)
     ax.set_xlabel("Platelet units expired in 2024")
     ax.xaxis.grid(True, color=GRID)
     ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
     fig.subplots_adjust(left=0.27, top=0.84)
-    titles(fig, "Our forecast wastes about 80% fewer platelets than a monthly par level",
-           "Units expired in a year at the same shortage level (≤2% of days). Thin line = range across 3 seeds.")
+    titles(fig, "Our forecast wastes 86% fewer platelets than a monthly par level",
+           "Units expired in 2024, with each policy's shortage days. Buffers were set on 2023, aiming for "
+           "≤2% shortage days (about 7).\nThin line = range across 3 seeds.")
     save(fig, "1_headline_units_expired.png")
 
 
@@ -125,26 +128,22 @@ def fig_scenarios(runs):
 
 # ------------------------------------------------------------------ shared: one simulated year
 def one_year():
+    """One simulated year (default assumptions, main seed). Each policy's setting is chosen on 2023, then run on
+    2024. Returns the 2024 trade-off curves, the 2024 result at the chosen setting, and daily 2024 logs."""
     days = S.load_signals()
     appts, demand = S.simulate(days, np.random.default_rng(S.SEED))
     f = S.build_features(days, appts, demand)
-    pols = {"fixed par level": (inv.fixed_par, list(range(12, 40)))}
-    zs = [round(z, 2) for z in np.arange(0, 3.51, 0.1)]
-    for name, wk in [("monthly par (realistic)", False), ("monthly par by weekday", True)]:
-        lvl, sd = CS.monthly_par(f, wk)
-        pols[name] = ((lambda a, b: lambda z: CS.array_policy(a, b, z))(lvl, sd), zs)
-    for name, (fc, sd) in CS.forecasts(f).items():
-        pols[name] = ((lambda a, b: lambda z: CS.array_policy(a, b, z))(fc, sd), zs)
-    fronts = {p: inv.frontier(f, fam, params, *CS.TEST) for p, (fam, params) in pols.items()}
-    logs = {}
-    for p, fr in fronts.items():
-        b = CS.best(fr)
-        logs[p], _ = inv.simulate_policy(f, pols[p][0](b.param), *CS.TEST)
-    return f, fronts, logs
+    fronts, chosen, logs = {}, {}, {}
+    for p, (fam_val, fam_test, params) in CS.policy_families(f).items():
+        fronts[p] = inv.frontier(f, fam_test, params, *CS.TEST)
+        param, summ = CS.tune_then_test(f, fam_val, fam_test, params)
+        chosen[p] = summ
+        logs[p], _ = inv.simulate_policy(f, fam_test(param), *CS.TEST)
+    return f, fronts, chosen, logs
 
 
 # ------------------------------------------------------------------ 3. trade-off curve
-def fig_frontier(fronts):
+def fig_frontier(fronts, chosen):
     fig, ax = plt.subplots(figsize=(10, 6.2))
     for p in ORDER:
         fr = fronts[p].sort_values("units_expired")
@@ -152,7 +151,7 @@ def fig_frontier(fronts):
         ours = p.startswith("calendar")
         ax.plot(fr.units_expired, fr.days_with_shortage, color=col, lw=3 if ours else 2, zorder=3 if ours else 2,
                 label=label)
-        b = CS.best(fronts[p])  # the setting each policy would run at (least waste, shortages <= 2% of days)
+        b = pd.Series(chosen[p])  # 2024 result at the setting chosen on 2023
         ax.scatter([b.units_expired], [b.days_with_shortage], s=110, color=col, edgecolor="white",
                    linewidth=2, zorder=5)
         if ours or p == "monthly par (realistic)":
@@ -174,7 +173,7 @@ def fig_frontier(fronts):
     fig.subplots_adjust(top=0.84)
     titles(fig, "Better ordering moves the whole waste-vs-shortage curve toward zero",
            "Each line sweeps one policy's safety buffer: more buffer means fewer shortages but more waste.\n"
-           "Bottom-left is better. Big dots = the setting each policy would actually run at.",
+           "Bottom-left is better. Big dots = each policy at the setting chosen on 2023.",
            foot="Simulated 400-bed hospital, default assumptions, test year 2024, one simulation seed. "
                 "Fixed par extends past the right edge.")
     save(fig, "3_waste_vs_shortage_tradeoff.png")
@@ -197,9 +196,9 @@ def fig_cumulative(logs):
     ax.set_xlim(logs[ORDER[0]].date.iloc[0], logs[ORDER[0]].date.iloc[-1])
     ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%b"))
     titles(fig, "Waste builds up all year under par levels; our forecast stays near zero",
-           "Running total of expired platelet units through 2024, each policy at its best safety buffer.",
+           "Running total of expired platelet units through 2024, each policy at the safety buffer chosen on 2023.",
            foot="Simulated 400-bed hospital, default assumptions, test year 2024, one simulation seed. "
-                "Shortages held to ≤2% of days for every policy.")
+                "Buffers were chosen on 2023 to keep shortages to about 2% of days.")
     save(fig, "4_cumulative_waste_2024.png")
 
 
@@ -244,6 +243,7 @@ def fig_flu(sens):
     g = s.groupby(["scenario", "policy"]).units_expired.agg(["mean", "min", "max"])
     fig, ax = plt.subplots(figsize=(10, 5.2))
     x = np.arange(len(order))
+    ends = []
     for k, (p, (label, col)) in enumerate(pols.items()):
         off = (k - 1) * 0.12
         mean = [g.loc[(o, p), "mean"] for o in order]
@@ -251,8 +251,13 @@ def fig_flu(sens):
         hi = [g.loc[(o, p), "max"] for o in order]
         ax.vlines(x + off, lo, hi, color=col, lw=1.5, alpha=0.6)
         ax.plot(x + off, mean, color=col, lw=2, marker="o", ms=8, markeredgecolor="white", markeredgewidth=1.5)
-        ax.annotate(label, (x[-1] + off, mean[-1]), xytext=(12, 0), textcoords="offset points", va="center",
-                    fontsize=10, fontweight="bold" if k == 0 else "normal")
+        ends.append([mean[-1], label, k])
+    ends.sort()                                            # spread end labels so they never overlap
+    gap = 4.5                                              # units on the y axis
+    for i in range(1, len(ends)):
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + gap)
+    for yv, label, k in ends:
+        ax.text(x[-1] + 0.3, yv, label, va="center", fontsize=10, fontweight="bold" if k == 0 else "normal")
     ax.set_xticks(x, nice)
     ax.set_xlim(-0.4, len(order) + 0.9)
     ax.set_ylim(0, None)
@@ -263,7 +268,7 @@ def fig_flu(sens):
     fig.subplots_adjust(bottom=0.2)
     titles(fig, "Adding flu and weather data doesn't reduce waste, even when we exaggerate their effect",
            "Dot = mean of 3 seeds, line = range. The overlapping ranges mean the differences are noise.",
-           foot="Simulated 400-bed hospital, test year 2024; each policy at its least-waste buffer with shortages "
+           foot="Simulated 400-bed hospital, test year 2024; each policy's buffer chosen on 2023 for least waste with shortages "
                 "≤2% of days. Real-data effects estimated from NHTSA FARS crashes and HHS Utah hospital census.")
     save(fig, "6_flu_weather_no_gain.png")
 
@@ -274,8 +279,8 @@ def main():
     fig_headline(runs)
     fig_scenarios(runs)
     fig_flu(sens)
-    f, fronts, logs = one_year()
-    fig_frontier(fronts)
+    f, fronts, chosen, logs = one_year()
+    fig_frontier(fronts, chosen)
     fig_cumulative(logs)
     fig_stock(f, logs)
 

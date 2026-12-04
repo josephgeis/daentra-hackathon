@@ -71,33 +71,39 @@ stand in for severe trauma and leave out falls, which ice increases. The flu est
 patient is constant.
 
 ### 2. Flu/weather effect-strength sweep (`src/sensitivity.py` → `outputs/sensitivity_summary.csv`)
-2024 units expired at ≤2% shortage days, mean of 3 seeds:
+Units expired in 2024, mean of 3 seeds. Each policy's safety buffer was chosen on 2023 (least waste with
+shortages on ≤2% of days; models fit on 2016–2022), then locked and scored on 2024 (models refit on 2016–2023):
 
 | Flu/weather effect strength | Fixed par | Calendar + weekday avg | GBM, hospital data | GBM + flu & weather |
 |---|---|---|---|---|
-| none | 239 | 30 | 37 | 34 |
-| real-data estimate | 299 | 31 | 40 | 30 |
-| real upper CI | 327 | 43 | 46 | 51 |
-| as written | 289 | 36 | 38 | 47 |
-| 2× as written | 322 | 38 | 59 | 44 |
+| none | 268 | 33 | 45 | 51 |
+| real-data estimate | 232 | 27 | 41 | 33 |
+| real upper CI | 241 | 34 | 54 | 46 |
+| as written | 297 | 27 | 39 | 48 |
+| 2× as written | 267 | 36 | 41 | 40 |
 
 **Flu and weather never earn their place.** Even at twice the hand-picked effects, the ML models don't beat a
-weekday average, and their differences (about ±10 units) are within seed noise. At this hospital's scale, daily
+weekday average, and their differences are within seed noise (the 3-seed ranges overlap in every row). At this hospital's scale, daily
 emergency demand is dominated by randomness (mean about 6.4 units/day, standard deviation about 3.2). The
 forecastable part (R² ≤ 0.07) comes mostly from recent census, not outside signals.
 
 ### 3. Booked-vs-used rate sweep (`src/calendar_sensitivity.py` → `outputs/calendar_sensitivity_summary.csv`)
 
-Units expired in 2024 at ≤2% shortage days (mean of 3 seeds); % change is vs the **monthly par**, the realistic
-baseline:
+Units expired in 2024 / days with a shortage in 2024, mean of 3 seeds. Each policy's safety buffer was chosen
+on 2023 (least waste with shortages on ≤2% of days, about 7 days) and then locked, so 2024 was never used for
+tuning. % change is vs the **monthly par**, the realistic baseline:
 
 | Scenario (share of booked units transfused) | Fixed par (never changes) | **Monthly par** (realistic) | Monthly par by weekday | Weekday avg, no calendar | Calendar + weekday avg |
 |---|---|---|---|---|---|
-| as written (65%) | 289 | **170** | 124 (−27%) | 72 (−58%) | 36 (−79%) |
-| Wales audit (~74%) | 293 | **155** | 117 (−25%) | 66 (−57%) | 28 (−82%) |
-| Parkland 16% outpatient no-shows (63%) | 284 | **224** | 165 (−26%) | 55 (−76%) | 29 (−87%) |
-| pessimistic (~49%) | 293 | **257** | 203 (−21%) | 79 (−69%) | 48 (−81%) |
-| chaotic, 25% cancellations (~40%) | 263 | **164** | 196 (+19%) | 96 (−41%) | 82 (−50%) |
+| as written (65%) | 297 / 7.7 | **199 / 5.3** | 118 / 7.3 (−41%) | 75 / 9.0 (−62%) | 27 / 8.3 (−86%) |
+| Wales audit (~74%) | 267 / 7.7 | **200 / 5.3** | 120 / 7.3 (−40%) | 62 / 7.7 (−69%) | 23 / 9.0 (−88%) |
+| Parkland 16% outpatient no-shows (63%) | 264 / 7.3 | **202 / 10.7** | 173 / 6.7 (−15%) | 58 / 10.3 (−71%) | 46 / 7.0 (−77%) |
+| pessimistic (~49%) | 274 / 8.0 | **168 / 12.0** | 112 / 13.3 (−33%) | 98 / 4.7 (−42%) | 58 / 5.7 (−65%) |
+| chaotic, 25% cancellations (~40%) | 339 / 4.7 | **218 / 5.0** | 244 / 5.0 (+12%) | 85 / 9.0 (−61%) | 65 / 9.7 (−70%) |
+
+Shortage days land a little either side of the ~7-day target because the buffers were set on a different year.
+In the default and Wales scenarios our forecast has about 3–4 more shortage days than the monthly par (8–9 vs 5);
+in the Parkland and pessimistic scenarios it has fewer. Quote both numbers together.
 
 "Monthly par" is what blood banks typically do: on the 1st of each month, reset the standing order to the
 last 28 days' average usage plus a safety buffer (buffer size swept, best setting kept). It uses past usage only.
@@ -115,11 +121,12 @@ Rate sources:
 
 ### What holds up
 1. **Against a realistic, monthly-retuned par level, the calendar-based forecast cuts expired platelets by
-   79–87%** under realistic booking rates, and by 50% when a quarter of bookings cancel. Shortages are held
-   to the same ≤2% of days. A never-changing fixed par is a weak strawman (it wastes about 290 units); the
-   monthly par (155–257) is the comparison to quote.
-2. **Most of that gain comes from updating daily to a weekday pattern that tracks the recent level** (−41% to
-   −76% vs monthly par). The appointment calendar then roughly halves what's left when bookings are reasonably
+   77–88%** under realistic booking rates, 65% in the pessimistic scenario and 70% when a quarter of bookings
+   cancel. Every buffer was tuned on 2023 and tested on 2024. Shortage days stay near the 2% target for every
+   policy, though in the default scenario ours has about 8 against the monthly par's 5. A never-changing fixed
+   par is a weak strawman (264–339 units); the monthly par (168–218) is the comparison to quote.
+2. **Most of that gain comes from updating daily to a weekday pattern that tracks the recent level** (−42% to
+   −71% vs monthly par). The appointment calendar then roughly halves what's left when bookings are reasonably
    reliable.
 3. **Flu and weather forecasting is not worth it at this scale.** This conclusion holds across every effect size
    tested, including ones tilted in its favour, so it doesn't depend on the made-up numbers.

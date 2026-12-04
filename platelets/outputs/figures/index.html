@@ -45,12 +45,12 @@ main{padding:clamp(20px,3vw,40px) max(5vw,16px) 64px}
 </head>
 <body>
 <header class="strip"><div class="wrap">
-  <h1>Ordering platelets from a daily forecast cuts waste about 80%</h1>
-  <p>We compared our forecast (a daily weekday pattern plus the appointment calendar) with the ways a blood bank sets standing orders today, in a simulated 400-bed hospital calibrated to published data. Each policy is held to the same shortage limit: shortages on at most 2% of days.</p>
+  <h1>Ordering platelets from a daily forecast cuts waste about 85%</h1>
+  <p>We compared our forecast (a daily weekday pattern plus the appointment calendar) with the ways a blood bank sets standing orders today, in a simulated 400-bed hospital calibrated to published data. Each policy's safety buffer was set on 2023 to keep shortages to about 2% of days, then locked and tested on 2024.</p>
   <div class="kf">
-    <div><b>36 units</b><span>expired in 2024 with our forecast</span></div>
-    <div><b>170 units</b><span>with a monthly par (typical practice)</span></div>
-    <div><b>−50% to −87%</b><span>vs monthly par, across every booking scenario tested</span></div>
+    <div><b>27 units</b><span>expired in 2024 with our forecast</span></div>
+    <div><b>199 units</b><span>with a monthly par (typical practice)</span></div>
+    <div><b>−65% to −88%</b><span>vs monthly par, across every booking scenario tested</span></div>
   </div>
 </div></header>
 <nav><div class="scroll">
@@ -59,20 +59,20 @@ main{padding:clamp(20px,3vw,40px) max(5vw,16px) 64px}
 </div></nav>
 <main>
   <section class="ex" id="headline"><header><span class="n">Exhibit 1</span><h2>Waste by ordering policy</h2></header>
-    <p>Units expired in a year for each policy, with the change against the monthly par.</p>
-    <figure><img src="1_headline_units_expired.png" alt="Bar chart of units expired in 2024: fixed par 289, monthly par 170, monthly par by weekday 124, daily forecast without calendar 72, our forecast 36 (79% less than monthly par)."></figure></section>
+    <p>Units expired in 2024 for each policy, with the change against the monthly par and each policy's shortage days. Ours has about 8 shortage days to the monthly par's 5.</p>
+    <figure><img src="1_headline_units_expired.png" alt="Bar chart of units expired in 2024: fixed par 297, monthly par 199, monthly par by weekday 118, daily forecast without calendar 75, our forecast 27 (86% less than monthly par), with 8, 5, 7, 9 and 8 shortage days."></figure></section>
   <section class="ex" id="scenarios"><header><span class="n">Exhibit 2</span><h2>The result holds under every booking assumption</h2></header>
     <p>The same comparison under five booked-versus-used scenarios, anchored to the Wales platelet audit and Parkland infusion no-show data.</p>
-    <figure><img src="2_by_booking_scenario.png" alt="Five panels of bars. Our forecast cuts waste versus monthly par by 79%, 82%, 87%, 81% and 50% in the stress test with 25% cancellations."></figure></section>
+    <figure><img src="2_by_booking_scenario.png" alt="Five panels of bars. Our forecast cuts waste versus monthly par by 86%, 88%, 77%, 65% in the pessimistic scenario, and 70% in the stress test with 25% cancellations."></figure></section>
   <section class="ex" id="tradeoff"><header><span class="n">Exhibit 3</span><h2>Lower waste at every shortage level</h2></header>
-    <p>Each line sweeps one policy's safety buffer. Bottom-left is better, and big dots mark the setting each policy would run at.</p>
-    <figure><img src="3_waste_vs_shortage_tradeoff.png" alt="Waste versus shortage-day curves. Our forecast's curve lies closest to the origin; at the 2% shortage target it expires 28 units versus 170 for monthly par."></figure></section>
+    <p>Each line sweeps one policy's safety buffer. Bottom-left is better, and big dots mark the setting each policy chose on 2023.</p>
+    <figure><img src="3_waste_vs_shortage_tradeoff.png" alt="Waste versus shortage-day curves. Our forecast's curve lies closest to the origin; at the settings chosen on 2023 it expires 28 units versus 159 for monthly par in this run."></figure></section>
   <section class="ex" id="cumulative"><header><span class="n">Exhibit 4</span><h2>Waste through the year</h2></header>
     <p>Running total of expired units in 2024. Par levels keep adding waste; the forecast stays nearly flat.</p>
-    <figure><img src="4_cumulative_waste_2024.png" alt="Cumulative expired units through 2024: fixed par 268, monthly par 170, monthly par by weekday 118, daily forecast without calendar 71, our forecast 28."></figure></section>
+    <figure><img src="4_cumulative_waste_2024.png" alt="Cumulative expired units through 2024: fixed par 204, monthly par 159, monthly par by weekday 119, daily forecast without calendar 52, our forecast 28."></figure></section>
   <section class="ex" id="zoom"><header><span class="n">Exhibit 5</span><h2>Why it works: stock follows expected use</h2></header>
     <p>Six weeks of daily stock against usage. The monthly par carries a fixed cushion that spoils on quiet days.</p>
-    <figure><img src="5_stock_vs_demand_zoom.png" alt="Two panels over six weeks of spring 2024: monthly par stock stays flat with weekly spikes, 22 units expired; our forecast tracks usage more closely, 12 units expired."></figure></section>
+    <figure><img src="5_stock_vs_demand_zoom.png" alt="Two panels over six weeks of spring 2024: monthly par stock stays flat with weekly spikes, 24 units expired; our forecast tracks usage more closely, 12 units expired."></figure></section>
   <section class="ex" id="flu"><header><span class="n">Exhibit 6</span><h2>Flu and weather data don't help</h2></header>
     <p>Tested at five effect strengths, including real-data estimates and twice the original assumption. The differences are within run-to-run noise.</p>
     <figure><img src="6_flu_weather_no_gain.png" alt="Units expired across five flu and weather effect strengths for three policies; the ranges overlap and adding flu and weather never consistently reduces waste."></figure></section>

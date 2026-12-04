@@ -15,7 +15,8 @@ Forecasters (all forecast total = scheduled from the calendar + emergency):
   GBM internal          + gradient boosting on calendar and recent demand  (hospital's own data only)
   GBM + flu & weather   + real Utah ILINet flu and Salt Lake City weather
 Recent-demand features are lagged 2 days so the Saturday order (which covers Sunday) never sees the future.
-Headline metric: units expired in 2024 at the least-waste setting that keeps shortages to <= 2% of days.
+Headline metric: units expired in 2024. Each policy's safety setting is chosen on 2023 (least waste with
+shortages on <= 2% of days, using models fit on 2016-2022), locked, then scored on 2024.
 
 Outputs: outputs/sensitivity_runs.csv, outputs/sensitivity_summary.csv
 """
@@ -28,6 +29,7 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 sys.path.insert(0, str(Path(__file__).parent))
+import calendar_sensitivity as CS  # noqa: E402
 import inventory as inv  # noqa: E402
 import simulate_hospital as S  # noqa: E402
 
@@ -88,12 +90,14 @@ def forecasts(f):
     mae = {}
     for name, fit in models.items():
         em_val = fit(tr)                                   # fit on train, measure dispersion on 2023
-        tot_val = sched + em_val
+        tot_val = (sched + em_val).clip(lower=0)
+        f["fcv_" + name] = tot_val                         # 2016-2022 fit: used to tune the buffer on 2023
         resid = (f.y_total_units - tot_val)[va]
         phi = resid.var() / tot_val[va].mean()
         em = fit(trva)                                     # refit on 2016-2023 for the 2024 test
         f["fc_" + name] = (sched + em).clip(lower=0)
         f["sd_" + name] = np.sqrt(phi * f["fc_" + name].clip(lower=1))
+        f["sdv_" + name] = np.sqrt(phi * tot_val.clip(lower=1))
         te = f.split == "test"
         mae[name] = float(np.mean(np.abs(f.y_emerg_total[te] - em[te])))
     return f, mae
@@ -112,17 +116,18 @@ def run(scenario, fx, seed, days):
     f, mae = forecasts(f)
     te = f.split == "test"
     rows = []
-    zs = [round(z, 2) for z in np.arange(0, 3.01, 0.1)]
-    fams = {"fixed par level": (inv.fixed_par, range(12, 36))}
+    zs = [round(z, 2) for z in np.arange(0, 3.51, 0.1)]
+    arr = lambda col, sdc: lambda z: CS.array_policy(f[col].values, f[sdc].values, z)
+    fams = {"fixed par level": (inv.fixed_par, inv.fixed_par, list(range(12, 40)))}
     for name in mae:
-        fams[name] = ((lambda n: lambda z: inv.forecast_column("fc_" + n, "sd_" + n, safety_z=z))(name), zs)
-    for policy, (fam, params) in fams.items():
-        b = best(inv.frontier(f, fam, params, *TEST))
-        rows.append({"scenario": scenario, "seed": seed, "policy": policy,
-                     "emerg_MAE": mae.get(policy, np.nan), "units_expired": b.units_expired,
-                     "waste_pct": b.waste_pct_of_ordered, "short_units": b.short_units,
-                     "shortage_days": b.days_with_shortage, "avg_on_hand": b.avg_on_hand,
-                     "units_demanded": b.units_demanded})
+        fams[name] = (arr("fcv_" + name, "sdv_" + name), arr("fc_" + name, "sd_" + name), zs)
+    for policy, (fam_val, fam_test, params) in fams.items():
+        param, b = CS.tune_then_test(f, fam_val, fam_test, params)
+        rows.append({"scenario": scenario, "seed": seed, "policy": policy, "param_from_2023": param,
+                     "emerg_MAE": mae.get(policy, np.nan), "units_expired": b["units_expired"],
+                     "waste_pct": b["waste_pct_of_ordered"], "short_units": b["short_units"],
+                     "shortage_days": b["days_with_shortage"], "avg_on_hand": b["avg_on_hand"],
+                     "units_demanded": b["units_demanded"]})
     # how much of daily emergency variance the outside signals could explain at most, in this scenario
     rows.append({"scenario": scenario, "seed": seed, "policy": "_emerg_sd",
                  "emerg_MAE": float(f.y_emerg_total[te].std())})

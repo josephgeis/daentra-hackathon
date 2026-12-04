@@ -16,7 +16,8 @@ Policies:
   monthly par by weekday          same, with a separate par for each weekday from the last 8 weeks
   weekday average, no calendar    recent level x weekday factor, updated daily (no ML, no appointments)
   calendar + weekday average      booked units x historical use rate + weekday-average emergency
-Metric: units expired in 2024 at the least-waste setting with shortages on <= 2% of days.
+Metric: units expired in 2024. Each policy's safety setting is chosen on 2023 (least waste with shortages on
+<= 2% of days), locked, and then scored on 2024, so the test year is never used for tuning.
 
 Output: outputs/calendar_sensitivity_runs.csv, outputs/calendar_sensitivity_summary.csv
 """
@@ -33,6 +34,7 @@ import simulate_hospital as S  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
 SEEDS = [S.SEED, S.SEED + 1, S.SEED + 2]
+VAL = ("2023-01-01", "2023-12-31")
 TEST = ("2024-01-01", "2024-12-31")
 
 SCENARIOS = {
@@ -89,10 +91,11 @@ def forecasts(f):
     out = {}
 
     def finish(name, fit):
-        tot_val = fit(tr)
+        tot_val = fit(tr).clip(lower=0)                    # fit on 2016-2022: used to tune the buffer on 2023
         phi = (f.y_total_units - tot_val)[va].var() / tot_val[va].mean()
-        tot = fit(tr | va).clip(lower=0)
-        out[name] = (tot.values, np.sqrt(phi * tot.clip(lower=1)).values)
+        tot = fit(tr | va).clip(lower=0)                   # refit on 2016-2023: used for the 2024 test
+        sd = lambda t: np.sqrt(phi * t.clip(lower=1)).values
+        out[name] = (tot.values, sd(tot), tot_val.values, sd(tot_val))
 
     def no_calendar(m):
         fac = (f.y_total_units / f.y_total_units_ma28)[m].groupby(f.dow[m]).mean()
@@ -106,6 +109,26 @@ def forecasts(f):
     finish("weekday average, no calendar", no_calendar)
     finish("calendar + weekday average", calendar)
     return out
+
+
+def policy_families(f, zs=None):
+    """name -> (family for tuning on 2023, family for testing on 2024, parameter grid)."""
+    zs = zs or [round(z, 2) for z in np.arange(0, 3.51, 0.1)]
+    arr = lambda a, b: lambda z: array_policy(a, b, z)
+    fams = {"fixed par level": (inv.fixed_par, inv.fixed_par, list(range(12, 40)))}
+    for name, wk in [("monthly par (realistic)", False), ("monthly par by weekday", True)]:
+        lvl, sdv = monthly_par(f, wk)                      # past usage only: same rule in both years
+        fams[name] = (arr(lvl, sdv), arr(lvl, sdv), zs)
+    for name, (fc, sd, fc_v, sd_v) in forecasts(f).items():
+        fams[name] = (arr(fc_v, sd_v), arr(fc, sd), zs)
+    return fams
+
+
+def tune_then_test(f, fam_val, fam_test, params):
+    """Choose the setting on 2023, then run it on 2024. Returns (chosen param, 2024 summary dict)."""
+    b = best(inv.frontier(f, fam_val, params, *VAL))
+    _, s = inv.simulate_policy(f, fam_test(b.param), *TEST)
+    return b.param, s
 
 
 def best(fr):
@@ -122,18 +145,12 @@ def main():
             appts, demand = S.simulate(days, np.random.default_rng(seed), fx)
             f = S.build_features(days, appts, demand)
             used = appts.units_transfused.sum() / appts.units_booked.sum()
-            fams = {"fixed par level": (inv.fixed_par, range(12, 40))}
-            for name, wk in [("monthly par (realistic)", False), ("monthly par by weekday", True)]:
-                lvl, sdv = monthly_par(f, wk)
-                fams[name] = ((lambda a, b: lambda z: array_policy(a, b, z))(lvl, sdv), zs)
-            for name, (fc, sd) in forecasts(f).items():
-                fams[name] = ((lambda fc, sd: lambda z: array_policy(fc, sd, z))(fc, sd), zs)
-            for pol, (fam, params) in fams.items():
-                b = best(inv.frontier(f, fam, params, *TEST))
+            for pol, (fam_val, fam_test, params) in policy_families(f, zs).items():
+                param, b = tune_then_test(f, fam_val, fam_test, params)
                 rows.append({"scenario": scen, "seed": seed, "booked_used_rate": used, "policy": pol,
-                             "units_expired": b.units_expired, "waste_pct": b.waste_pct_of_ordered,
-                             "short_units": b.short_units, "shortage_days": b.days_with_shortage,
-                             "avg_on_hand": b.avg_on_hand})
+                             "param_from_2023": param, "units_expired": b["units_expired"],
+                             "waste_pct": b["waste_pct_of_ordered"], "short_units": b["short_units"],
+                             "shortage_days": b["days_with_shortage"], "avg_on_hand": b["avg_on_hand"]})
             print("done", scen, seed, flush=True)
     r = pd.DataFrame(rows)
     r.to_csv(OUT / "calendar_sensitivity_runs.csv", index=False)

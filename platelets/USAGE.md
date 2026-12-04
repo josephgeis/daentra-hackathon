@@ -131,8 +131,8 @@ was not used to tune anything:
 | Units short | 24 |
 | Average units on the shelf at night | 9.4 |
 
-For comparison, a monthly-reset par level wastes about 155–257 units a year in the same simulation (see
-`README.md`). These are simulation results, not measured savings at a real hospital. The hospital's demand is
+For comparison, a monthly-reset par level wastes about 168–218 units a year in the same simulation, with its
+buffer also chosen on 2023 (see `README.md`). These are simulation results, not measured savings at a real hospital. The hospital's demand is
 simulated and calibrated to published data.
 
 ## Limits
