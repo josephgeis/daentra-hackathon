@@ -116,6 +116,10 @@ export default async function PlateletOrderPage({
     problem = (error as Error).message;
   }
   const rec = result?.recommendation;
+  // Whole units: tonight's shelf plus the order (the order is already rounded), or the rounded target
+  // when the shelf count is unknown.
+  const stockToReach =
+    rec && (onHand === undefined ? Math.round(rec.order_up_to) : onHand + rec.order);
   const model = result?.model;
   const noDelivery = weekday(tomorrow) === NO_DELIVERY_WEEKDAY;
   const actual = covers.every((d) => d <= latest)
@@ -185,7 +189,7 @@ export default async function PlateletOrderPage({
             </div>
             <div className="metric">
               <span className="metric-label">Stock to reach</span>
-              <strong>{fmt(rec.order_up_to)} units</strong>
+              <strong>{stockToReach} units</strong>
             </div>
           </section>
 
@@ -195,7 +199,7 @@ export default async function PlateletOrderPage({
             </div>
             <p className="platelet-sentence">
               {onHand === undefined
-                ? `Enter the units on the shelf that evening to get the order. Target stock: ${fmt(rec.order_up_to)} units.`
+                ? `Enter the units on the shelf that evening to get the order. Target stock: ${stockToReach} units.`
                 : `${bookedUnits} booked × ${Math.round(model.useRate * 100)}% used = ${fmt(rec.expected_booked)}, + ${fmt(rec.expected_emergency)} emergency + ${fmt(rec.safety_stock)} safety stock (${coverage} coverage) − ${onHand} on the shelf = order ${rec.order}`}
             </p>
             <table className="platelet-table">
