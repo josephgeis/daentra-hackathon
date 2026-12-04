@@ -4,6 +4,8 @@ A tool that tells a hospital blood bank how many platelet units to order each ev
 blood bank already has: the **transfusion appointment calendar** (who is booked for tomorrow) and a **daily
 forecast of emergency use** (trauma, ICU, bleeding), plus safety stock sized by a **coverage level** the hospital chooses (recommended: 98%).
 
+**Demo app:** [https://hospital-sim.josephgeis.dev](https://hospital-sim.josephgeis.dev)
+
 ## Why it matters
 
 Platelets are stored at room temperature and last only 5–7 days from collection. After testing and shipping,
