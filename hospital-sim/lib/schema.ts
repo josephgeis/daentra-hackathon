@@ -1,5 +1,12 @@
 export const tables = {
-  appointments: ["date_time", "memo", "patient", "confirmed", "happened"],
+  appointments: [
+    "date_time",
+    "memo",
+    "patient",
+    "confirmed",
+    "emergency",
+    "status",
+  ],
   patients: ["name", "weight", "height", "birthdate", "sex"],
   appointment_supplies: [
     "appointment_id",
@@ -34,12 +41,18 @@ export const singular: Record<Table, string> = {
   inventory: "inventory lot",
   supplies: "supply",
 };
+export const appointmentStatuses: Record<string, string> = {
+  booked: "Booked",
+  happened: "Happened",
+  canceled: "Canceled",
+};
 export const labels: Record<string, string> = {
   date_time: "Scheduled for",
   memo: "Procedure memo",
   patient: "Patient",
-  confirmed: "Status",
-  happened: "Appointment happened",
+  confirmed: "Confirmation",
+  emergency: "Emergency",
+  status: "Status",
   units_used: "Units used",
   units_disposed: "Units disposed",
   actual_units_used: "Actual units used",
@@ -82,6 +95,10 @@ export function valuesFor(table: Table, body: unknown, update = false) {
   if (!body || typeof body !== "object" || Array.isArray(body))
     throw Error("Enter a record.");
   const record = body as Record<string, unknown>;
+  if (table === "appointments" && Object.hasOwn(record, "happened"))
+    throw Error(
+      "Use status (booked, happened, or canceled) in place of happened.",
+    );
   const fields = tables[table].filter(
     (field) =>
       field !== "actual_units_used" &&
@@ -91,7 +108,8 @@ export function valuesFor(table: Table, body: unknown, update = false) {
         !(field in record) &&
         (usageFields.includes(field) ||
           field === "lot_ids" ||
-          field === "happened")
+          field === "emergency" ||
+          field === "status")
       ),
   );
   let actualUnits: number | undefined;
@@ -100,9 +118,11 @@ export function valuesFor(table: Table, body: unknown, update = false) {
       ? record[field]
       : field === "lot_ids"
         ? {}
-        : field === "happened" || usageFields.includes(field)
-          ? 0
-          : undefined;
+        : field === "status"
+          ? "booked"
+          : field === "emergency" || usageFields.includes(field)
+            ? 0
+            : undefined;
     const fail = () => {
       throw Error("Check the " + labels[field] + " field.");
     };
@@ -125,11 +145,16 @@ export function valuesFor(table: Table, body: unknown, update = false) {
       if (!Number.isSafeInteger(actualUnits)) return fail();
       return JSON.stringify(value);
     }
-    if (field === "confirmed" || field === "happened") {
+    if (field === "confirmed" || field === "emergency") {
       if (value === true || value === 1) return 1;
       if (value === false || value === 0) return 0;
       return fail();
     }
+    if (field === "status")
+      return typeof value === "string" &&
+        Object.hasOwn(appointmentStatuses, value)
+        ? value
+        : fail();
     if (inputType(field) === "number" || references[field]) {
       if (typeof value !== "number" || !Number.isFinite(value)) return fail();
       if (field === "weight" || field === "height")

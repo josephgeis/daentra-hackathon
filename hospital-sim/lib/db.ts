@@ -55,6 +55,14 @@ export function db() {
       }
       database.exec("PRAGMA user_version=3");
     }
+    if (database.prepare("PRAGMA user_version").get()?.user_version === 3) {
+      database.exec(`ALTER TABLE appointments ADD COLUMN emergency INTEGER NOT NULL DEFAULT 0 CHECK(emergency IN (0,1));
+        ALTER TABLE appointments ADD COLUMN status TEXT NOT NULL DEFAULT 'booked' CHECK(status IN ('booked','happened','canceled'));
+        UPDATE appointments SET emergency=(memo LIKE 'Emergency%'),
+          status=CASE WHEN happened=1 THEN 'happened' ELSE 'booked' END;
+        ALTER TABLE appointments DROP COLUMN happened;
+        PRAGMA user_version=4;`);
+    }
     database.exec("COMMIT");
   } catch (error) {
     database.exec("ROLLBACK");

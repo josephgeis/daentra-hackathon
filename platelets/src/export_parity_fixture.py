@@ -21,6 +21,7 @@ OUT = ROOT / "hospital-sim" / "tests" / "fixtures" / "platelet-parity.json"
 CASES = [
     ("2024-06-11", 7, [14]),        # Tuesday: covers Wednesday
     ("2024-06-14", 9, [12, 3]),     # Friday: covers Saturday + Sunday
+    ("2024-06-14", 9, [0, 3]),      # Friday: ceiling uses the unrounded two-day target
     ("2024-06-15", 5, [8]),         # Saturday: no Sunday delivery, order 0
     ("2024-03-03", 12, [10]),       # Sunday: covers Monday
     ("2024-11-28", 0, [6]),         # Thanksgiving, empty shelf
