@@ -4,8 +4,7 @@
 public, so we simulate one ~400-bed Salt Lake City tertiary/trauma hospital whose daily platelet use
 is driven by real public data and calibrated to national survey numbers.
 
-The comparison CSVs and figures under `outputs/` use the original nearest-unit ordering rule.
-The current recommender and its [direct backtest](USAGE.md#how-well-it-does-simulated) round orders up.
+Every simulated order is rounded up to the next whole unit, as the recommender and the app do.
 
 ## Data
 
@@ -49,7 +48,7 @@ check 3 below and are the ones to quote. `outputs/baseline_frontier_test2024.csv
 |---|---|---|---|---|---|
 | Fixed par level (21/day) | 4,359 | 268 | 6.2% | 20 | 5 |
 | Same weekday last week + 11 | 4,375 | 288 | 6.6% | 22 | 7 |
-| Calendar + weekday-average emergency | 4,131 | 41 | 1.0% | 18 | 7 |
+| Calendar + weekday-average emergency | 4,126 | 37 | 0.9% | 19 | 7 |
 | Oracle (perfect foresight) | 4,101 | 0 | 0% | 0 | 0 |
 
 ## Checking the result isn't circular
@@ -80,11 +79,11 @@ shortages on ≤2% of days; models fit on 2016–2022), then locked and scored o
 
 | Flu/weather effect strength | Fixed par | Calendar + weekday avg | GBM, hospital data | GBM + flu & weather |
 |---|---|---|---|---|
-| none | 268 | 33 | 45 | 51 |
-| real-data estimate | 232 | 27 | 41 | 33 |
-| real upper CI | 241 | 34 | 54 | 46 |
-| as written | 297 | 27 | 39 | 48 |
-| 2× as written | 267 | 36 | 41 | 40 |
+| none | 268 | 34 | 43 | 50 |
+| real-data estimate | 232 | 27 | 42 | 31 |
+| real upper CI | 241 | 37 | 54 | 46 |
+| as written | 297 | 28 | 39 | 46 |
+| 2× as written | 267 | 35 | 40 | 40 |
 
 **Flu and weather never earn their place.** Even at twice the hand-picked effects, the ML models don't beat a
 weekday average, and their differences are within seed noise (the 3-seed ranges overlap in every row). At this hospital's scale, daily
@@ -99,14 +98,14 @@ tuning. % change is vs the **monthly par**, the realistic baseline:
 
 | Scenario (share of booked units transfused) | Fixed par (never changes) | **Monthly par** (realistic) | Monthly par by weekday | Weekday avg, no calendar | Calendar + weekday avg |
 |---|---|---|---|---|---|
-| as written (65%) | 297 / 7.7 | **199 / 5.3** | 118 / 7.3 (−41%) | 75 / 9.0 (−62%) | 27 / 8.3 (−86%) |
-| Wales audit (~74%) | 267 / 7.7 | **200 / 5.3** | 120 / 7.3 (−40%) | 62 / 7.7 (−69%) | 23 / 9.0 (−88%) |
-| Parkland 16% outpatient no-shows (63%) | 264 / 7.3 | **202 / 10.7** | 173 / 6.7 (−15%) | 58 / 10.3 (−71%) | 46 / 7.0 (−77%) |
-| pessimistic (~49%) | 274 / 8.0 | **168 / 12.0** | 112 / 13.3 (−33%) | 98 / 4.7 (−42%) | 58 / 5.7 (−65%) |
-| chaotic, 25% cancellations (~40%) | 339 / 4.7 | **218 / 5.0** | 244 / 5.0 (+12%) | 85 / 9.0 (−61%) | 65 / 9.7 (−70%) |
+| as written (65%) | 297 / 7.7 | **198 / 5.0** | 118 / 7.3 (−40%) | 75 / 7.7 (−62%) | 28 / 9.0 (−86%) |
+| Wales audit (~74%) | 267 / 7.7 | **189 / 5.7** | 108 / 8.0 (−43%) | 62 / 7.7 (−67%) | 25 / 9.0 (−87%) |
+| Parkland 16% outpatient no-shows (63%) | 264 / 7.3 | **195 / 11.7** | 163 / 7.0 (−17%) | 60 / 10.0 (−69%) | 45 / 7.0 (−77%) |
+| pessimistic (~49%) | 274 / 8.0 | **166 / 11.3** | 110 / 12.7 (−34%) | 98 / 4.0 (−41%) | 59 / 5.0 (−64%) |
+| chaotic, 25% cancellations (~40%) | 339 / 4.7 | **210 / 5.0** | 239 / 5.3 (+14%) | 84 / 9.3 (−60%) | 63 / 10.3 (−70%) |
 
 Shortage days land a little either side of the ~7-day target because the coverage levels were set on a different year.
-In the default and Wales scenarios our forecast has about 3–4 more shortage days than the monthly par (8–9 vs 5);
+In the default and Wales scenarios our forecast has about 3–4 more shortage days than the monthly par (9 vs 5–6);
 in the Parkland and pessimistic scenarios it has fewer. Quote both numbers together.
 
 "Monthly par" is what blood banks typically do: on the 1st of each month, reset the standing order to the
@@ -130,19 +129,19 @@ on 2023 and scored on 2024. The table averages all 5 booking scenarios × 3 seed
 
 | Variant | Units expired | Shortage days | Units short |
 |---|---|---|---|
-| **Current model** (one coverage level) | **43.9** | **7.9** | **20.3** |
-| Shelf-life-aware stock counting | 43.9 | 7.9 | 20.3 |
-| Separate uncertainty per weekday | 45.8 | 9.2 | 25.5 |
-| Separate coverage level for the Saturday delivery | 41.5 | 8.5 | 24.5 |
-| All three combined | 35.7 | 9.2 | 28.3 |
+| **Current model** (one coverage level) | **44.1** | **8.1** | **20.9** |
+| Shelf-life-aware stock counting | 44.1 | 8.1 | 20.9 |
+| Separate uncertainty per weekday | 45.2 | 9.1 | 24.9 |
+| Separate coverage level for the Saturday delivery | 38.7 | 8.1 | 24.2 |
+| All three combined | 36.9 | 9.3 | 27.9 |
 
 - **Shelf-life-aware counting** (units expiring after Saturday don't count toward Sunday) changed nothing.
   Such units almost never outnumber Saturday's expected use.
 - **Per-weekday uncertainty** made things worse: about 52 days per weekday is too few to estimate 7 spreads.
-- **A separate Saturday coverage level** moves the best reachable point on 2024's own curve by about 17% (37 vs 45
-  units expired at ≤2% shortage days), but tuning on 2023 captures only 5% of that, with a few more units
-  short. That is within seed noise.
-- **All three combined** cuts waste 19% but adds 40% more units short: a move along the trade-off curve, not
+- **A separate Saturday coverage level** moves the best reachable point on 2024's own curve by about 14% (38 vs 44
+  units expired at ≤2% shortage days). Tuned on 2023, it cuts waste 12% with the same number of shortage days but
+  leaves 16% more units short: a trade, not a clear gain.
+- **All three combined** cuts waste 16% but adds 33% more units short: a move along the trade-off curve, not
   a better curve.
 
 The single-coverage-level model is close to the limit set by random daily demand. Further gains would more likely come
@@ -155,31 +154,31 @@ booking scenarios × 3 seeds:
 
 | | 1 day (current) | 2 days ahead |
 |---|---|---|
-| Tuned on 2023, scored on 2024: units expired / shortage days / units short | 43.9 / 7.9 / 20.3 | 42.5 / 8.2 / 24.4 |
-| Least waste on 2024 with shortages on ≤3 days | 69 | 97 |
-| … ≤5 days | 57 | 66 |
-| … ≤7 days | 45 | 51 |
-| … ≤10 days | 37 | 35 |
+| Tuned on 2023, scored on 2024: units expired / shortage days / units short | 44.1 / 8.1 / 20.9 | 41.3 / 8.0 / 24.0 |
+| Least waste on 2024 with shortages on ≤3 days | 70 | 97 |
+| … ≤5 days | 57 | 65 |
+| … ≤7 days | 44 | 50 |
+| … ≤10 days | 36 | 35 |
 
 At the 2% target it ties: tuning gives the two-day policy a negative safety stock that cancels most of the
-extra day. For fewer shortages it costs 15–41% more waste. Units arrive with only 2–4 days of life, so stock
+extra day. For fewer shortages it costs 12–38% more waste. Units arrive with only 2–4 days of life, so stock
 bought a day early is older when used; tomorrow's order covers the day after anyway; and day-two demand is
 harder to forecast. With daily deliveries, a higher coverage level on tomorrow's order is the cheaper way to cut
 shortages (chart 10). Ordering further ahead is only needed where deliveries are less frequent.
 
 ### What holds up
 1. **Against a realistic, monthly-retuned par level, the calendar-based forecast cuts expired platelets by
-   77–88%** under realistic booking rates, 65% in the pessimistic scenario and 70% when a quarter of bookings
+   77–87%** under realistic booking rates, 64% in the pessimistic scenario and 70% when a quarter of bookings
    cancel. Every coverage level was tuned on 2023 and tested on 2024. Shortage days stay near the 2% target for every
-   policy, though in the default scenario ours has about 8 against the monthly par's 5. A never-changing fixed
-   par is a weak strawman (264–339 units); the monthly par (168–218) is the comparison to quote.
-2. **Most of that gain comes from updating daily to a weekday pattern that tracks the recent level** (−42% to
-   −71% vs monthly par). The appointment calendar then roughly halves what's left when bookings are reasonably
+   policy, though in the default scenario ours has about 9 against the monthly par's 5. A never-changing fixed
+   par is a weak strawman (264–339 units); the monthly par (166–210) is the comparison to quote.
+2. **Most of that gain comes from updating daily to a weekday pattern that tracks the recent level** (−41% to
+   −69% vs monthly par). The appointment calendar then roughly halves what's left when bookings are reasonably
    reliable.
 3. **Flu and weather forecasting is not worth it at this scale.** This conclusion holds across every effect size
    tested, including ones tilted in its favour, so it doesn't depend on the made-up numbers.
-4. **Reshaping the safety stock doesn't beat a single coverage level** (check 4): the model is close to the limit set by
-   random daily demand.
+4. **Reshaping the safety stock doesn't clearly beat a single coverage level** (check 4): variants that cut waste
+   leave more units short, so the model is close to the limit set by random daily demand.
 
 ## Figures (`src/make_figures.py` → `outputs/figures/`)
 1. `1_headline_units_expired.png`: units expired by policy, with the % change vs monthly par

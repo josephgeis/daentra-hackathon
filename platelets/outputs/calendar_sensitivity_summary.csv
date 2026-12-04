@@ -1,26 +1,26 @@
 scenario,policy,booked_used_rate,units_expired,waste_pct,short_units,shortage_days,avg_on_hand,waste_cut_vs_fixed_par_pct,waste_cut_vs_monthly_par_pct
-as written,fixed par level,0.65,297.0,6.88,19.0,7.67,13.92,0.0,-49.0
-as written,monthly par (realistic),0.65,199.0,4.71,17.0,5.33,13.34,33.0,0.0
-as written,monthly par by weekday,0.65,117.67,2.84,20.0,7.33,12.87,60.0,41.0
-as written,"weekday average, no calendar",0.65,75.0,1.83,20.67,9.0,11.21,75.0,62.0
-as written,calendar + weekday average,0.65,27.33,0.67,24.0,8.33,9.81,91.0,86.0
-Wales audit (~77% used),fixed par level,0.74,267.33,5.93,20.33,7.67,14.26,0.0,-34.0
-Wales audit (~77% used),monthly par (realistic),0.74,200.0,4.49,14.33,5.33,14.19,25.0,0.0
-Wales audit (~77% used),monthly par by weekday,0.74,120.33,2.73,20.33,7.33,13.48,55.0,40.0
-Wales audit (~77% used),"weekday average, no calendar",0.74,62.33,1.45,21.0,7.67,11.06,77.0,69.0
-Wales audit (~77% used),calendar + weekday average,0.74,23.0,0.54,24.33,9.0,9.58,91.0,88.0
-Parkland no-shows (16% outpt),fixed par level,0.63,264.0,6.26,19.33,7.33,13.27,0.0,-31.0
-Parkland no-shows (16% outpt),monthly par (realistic),0.63,202.0,4.85,27.0,10.67,12.87,23.0,0.0
-Parkland no-shows (16% outpt),monthly par by weekday,0.63,172.67,4.16,23.0,6.67,13.57,35.0,15.0
-Parkland no-shows (16% outpt),"weekday average, no calendar",0.63,57.67,1.44,27.33,10.33,10.42,78.0,71.0
-Parkland no-shows (16% outpt),calendar + weekday average,0.63,46.33,1.15,19.0,7.0,10.07,82.0,77.0
-pessimistic (~50% used),fixed par level,0.49,274.33,6.99,17.33,8.0,13.22,0.0,-64.0
-pessimistic (~50% used),monthly par (realistic),0.49,167.67,4.41,37.33,12.0,11.91,39.0,0.0
-pessimistic (~50% used),monthly par by weekday,0.49,112.33,3.0,37.33,13.33,11.47,59.0,33.0
-pessimistic (~50% used),"weekday average, no calendar",0.49,97.67,2.61,9.0,4.67,11.36,64.0,42.0
-pessimistic (~50% used),calendar + weekday average,0.49,58.0,1.57,13.67,5.67,10.5,79.0,65.0
-chaotic (25% cancel),fixed par level,0.4,339.0,9.55,12.0,4.67,13.01,0.0,-56.0
-chaotic (25% cancel),monthly par (realistic),0.4,217.67,6.35,12.67,5.0,11.87,36.0,0.0
-chaotic (25% cancel),monthly par by weekday,0.4,243.67,7.03,13.33,5.0,12.76,28.0,-12.0
-chaotic (25% cancel),"weekday average, no calendar",0.4,85.0,2.6,19.33,9.0,9.74,75.0,61.0
-chaotic (25% cancel),calendar + weekday average,0.4,65.0,1.99,20.67,9.67,9.26,81.0,70.0
+as written,fixed par level,0.65,297.0,6.88,19.0,7.67,13.92,0.0,-50.0
+as written,monthly par (realistic),0.65,197.67,4.68,16.67,5.0,13.36,33.0,0.0
+as written,monthly par by weekday,0.65,117.67,2.83,19.33,7.33,12.92,60.0,40.0
+as written,"weekday average, no calendar",0.65,74.67,1.83,19.0,7.67,11.26,75.0,62.0
+as written,calendar + weekday average,0.65,28.0,0.69,25.67,9.0,9.67,91.0,86.0
+Wales audit (~77% used),fixed par level,0.74,267.33,5.93,20.33,7.67,14.26,0.0,-41.0
+Wales audit (~77% used),monthly par (realistic),0.74,189.33,4.26,16.67,5.67,13.99,29.0,0.0
+Wales audit (~77% used),monthly par by weekday,0.74,107.67,2.45,21.67,8.0,13.12,60.0,43.0
+Wales audit (~77% used),"weekday average, no calendar",0.74,62.0,1.44,20.67,7.67,11.1,77.0,67.0
+Wales audit (~77% used),calendar + weekday average,0.74,24.67,0.58,23.67,9.0,9.67,91.0,87.0
+Parkland no-shows (16% outpt),fixed par level,0.63,264.0,6.26,19.33,7.33,13.27,0.0,-35.0
+Parkland no-shows (16% outpt),monthly par (realistic),0.63,195.0,4.68,28.67,11.67,12.81,26.0,0.0
+Parkland no-shows (16% outpt),monthly par by weekday,0.63,162.67,3.94,23.0,7.0,13.35,38.0,17.0
+Parkland no-shows (16% outpt),"weekday average, no calendar",0.63,59.67,1.49,26.67,10.0,10.46,77.0,69.0
+Parkland no-shows (16% outpt),calendar + weekday average,0.63,45.0,1.12,20.67,7.0,9.91,83.0,77.0
+pessimistic (~50% used),fixed par level,0.49,274.33,6.99,17.33,8.0,13.22,0.0,-65.0
+pessimistic (~50% used),monthly par (realistic),0.49,166.0,4.36,35.0,11.33,11.89,39.0,0.0
+pessimistic (~50% used),monthly par by weekday,0.49,109.67,2.93,37.33,12.67,11.41,60.0,34.0
+pessimistic (~50% used),"weekday average, no calendar",0.49,97.67,2.61,8.33,4.0,11.42,64.0,41.0
+pessimistic (~50% used),calendar + weekday average,0.49,59.33,1.61,13.0,5.0,10.47,78.0,64.0
+chaotic (25% cancel),fixed par level,0.4,339.0,9.55,12.0,4.67,13.01,0.0,-62.0
+chaotic (25% cancel),monthly par (realistic),0.4,209.67,6.14,13.33,5.0,11.75,38.0,0.0
+chaotic (25% cancel),monthly par by weekday,0.4,239.0,6.9,12.33,5.33,12.61,29.0,-14.0
+chaotic (25% cancel),"weekday average, no calendar",0.4,83.67,2.57,20.33,9.33,9.72,75.0,60.0
+chaotic (25% cancel),calendar + weekday average,0.4,63.33,1.94,21.67,10.33,9.16,81.0,70.0

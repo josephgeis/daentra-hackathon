@@ -24,7 +24,7 @@ order        = max(0, ceil(expected use + safety stock − units already on the 
 | **Emergency level** | 28-day average, ending 2 days ago | Each of the last 28 days counts equally (1/28 each). The 2-day gap means a Friday order never relies on data it wouldn't have yet. | [`forecast.py:36`](src/forecast.py#L36), [`forecast.py:52-58`](src/forecast.py#L52-L58) |
 | **Weekday factor** | Mon 1.02, Tue 0.99, Wed 1.01, Thu 1.02, **Fri 1.06**, Sat 1.02, Sun 1.01 | Scales the emergency average by day of the week. Fridays run about 6% above average. | [`forecast.py:84-86`](src/forecast.py#L84-L86) |
 | **Dispersion** | 1.11 | How far real use lands from the forecast, measured on a year the model wasn't fitted on. | [`forecast.py:73-79`](src/forecast.py#L73-L79) |
-| **Coverage level** | 98% (z = 2.1) | Nominal coverage under the normal approximation. The default comes from the original nearest-unit simulation. | [`forecast.py`](src/forecast.py) |
+| **Coverage level** | 98% (z = 2.1) | Nominal coverage under the normal approximation. Chosen on 2023 data: the least waste with shortages on at most 2% of days. | [`forecast.py`](src/forecast.py) |
 
 Where the parts are combined:
 

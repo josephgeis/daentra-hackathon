@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A platelet ordering model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav class="site"><div class="wrap"><a href="index.html" aria-current="page">Memo</a><a href="results.html">Results in charts</a><a href="https://github.com/josephgeis/daentra-hackathon">Code on GitHub</a></div></nav>
+<main class="sheet">
+<h1 class="top">A platelet ordering model for hospital blood banks</h1>
+<p class="lead">We built a forecasting model that tells a blood bank how many platelet units to order each evening. In a simulated hospital it cut expired platelets by 86% against a typical monthly standing order, with shortages held to about 2% of days. The model is what we are submitting; a small web app shows it working.</p>
+
+<div class="fig" role="img" aria-label="Units expired in 2024: monthly par 198, our model 28">
+<div class="row"><div>Monthly par</div><div class="track"><div class="bar par" style="width:66%"></div><b>198 units</b></div></div>
+<div class="row"><div>Our model</div><div class="track"><div class="bar ours" style="width:9.3%"></div><b>28 units (−86%)</b></div></div>
+<div class="cap">Platelet units expired in 2024, simulated hospital, default scenario, mean of 3 simulated years. Both policies tuned on 2023 to keep shortages to about 2% of days. <a href="results.html">All ten charts</a>.</div>
+</div>
+
+<h2>The problem</h2>
+<p>Platelets last only 5–7 days from collection and usually reach the hospital with 2–4 days left. Order too many and they expire. Order too few and a bleeding patient waits for an emergency delivery. Many blood banks keep a standing order (a "par level") that is reset about once a month. It does not know who is booked tomorrow, so it holds a large cushion, and much of that cushion expires.</p>
+
+<h2>The model</h2>
+<p>Every evening the model works out how much stock the hospital needs tomorrow morning and orders the difference:</p>
+<pre><code>expected use = use rate × units booked for tomorrow
+             + weekday factor × average emergency use over the last 28 days
+safety stock = z × √(dispersion × expected use)
+order        = expected use + safety stock − units on the shelf, rounded up</code></pre>
+<p>Each part is learned from the hospital's own history, so the same code fits a different hospital once it has that hospital's records:</p>
+<table>
+<thead><tr><th>Part</th><th class="n">Learned value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Use rate</td><td class="n">0.65</td><td>Share of booked units that are actually transfused. Turns the appointment calendar into expected use.</td></tr>
+<tr><td>Emergency level</td><td class="n">28-day mean</td><td>Average emergency use over the 28 days ending 2 days before. Tracks slow changes in demand.</td></tr>
+<tr><td>Weekday factor</td><td class="n">0.99–1.06</td><td>Scales the emergency level by day of the week. Fridays run about 6% high.</td></tr>
+<tr><td>Dispersion</td><td class="n">1.11</td><td>How far real use lands from the forecast, measured on a year the model was not fitted on.</td></tr>
+<tr><td>Coverage level</td><td class="n">98% (z 2.1)</td><td>The one setting the hospital chooses: the planned chance that stock covers a day's use. 98% was chosen on 2023 data.</td></tr>
+</tbody>
+</table>
+<p>There is no Sunday delivery, so a Friday-evening order covers both Saturday and Sunday. Its safety stock is only about 20% bigger than one day's, because random swings on two days partly cancel.</p>
+<p><strong>A worked example.</strong> On a Tuesday evening 14 units are booked for Wednesday and 7 are on the shelf. Booked use is 0.65 × 14 = 9.1, emergency use is about 7.7, so expected use is 16.8. Safety stock at 98% coverage adds 9.7, for a target of 26.5. The model orders 20, bringing the shelf to 27.</p>
+<p><strong>What it leaves out on purpose.</strong> We tested flu activity, weather, holidays and machine-learning models trained on the same signals. None of them reduced waste in the held-out year, so the model gives them no weight. It stays small enough to explain on one page and to check by hand.</p>
+<p>The model is one Python file, <code>platelets/src/forecast.py</code>. It runs from the command line or as a library:</p>
+<pre><code>python platelets/src/forecast.py --demo --date 2024-06-11 --on-hand 7 --booked 14</code></pre>
+
+<h2>The demo app</h2>
+<p>To show the model in use, a Next.js app (<code>hospital-sim/</code>) runs a simulated hospital with a procedure scheduler and supply tracker. Its Platelet order page runs a TypeScript copy of the model, checked against the Python version by tests, and shows tonight's order and how it was built.</p>
+
+<h2>What data we used</h2>
+<p>Real hospital transfusion records are not public. So we simulated a 400-bed tertiary and trauma hospital in Salt Lake City, 2016–2024, using about 10 platelet units a day, and built it from real public data:</p>
+<ul>
+<li><strong>National Blood Collection and Utilization Survey (2021)</strong> for overall use and where platelets are transfused.</li>
+<li><strong>NHTSA Fatality Analysis Reporting System (FARS):</strong> 24,704 fatal crashes in 8 Mountain West states, 2016–2023, to estimate weekend, holiday, summer, heat and snow effects on trauma.</li>
+<li><strong>HHS Protect hospital census data</strong> (Utah, 2020–2024) to estimate how flu raises ICU and medical admissions.</li>
+<li><strong>Utah flu activity</strong> (CDC ILINet) and <strong>Salt Lake City daily weather</strong> (Open-Meteo) to drive day-to-day demand.</li>
+<li><strong>Booked-versus-used rates</strong> from the Wales "Where Do Platelets Go" audit and Parkland Health infusion no-show rates, plus pessimistic and high-cancellation stress tests.</li>
+</ul>
+
+<h2>Results (simulated)</h2>
+<p>We compared the model with a typical monthly par level. Both were tuned on 2023 to keep shortages to about 2% of days, then tested on 2024, which was not used for tuning.</p>
+<table>
+<thead><tr><th>Measure, 2024</th><th class="n">Our model</th><th class="n">Monthly par</th></tr></thead>
+<tbody>
+<tr><td>Units expired, default scenario</td><td class="n">28</td><td class="n">198</td></tr>
+<tr><td>Change vs monthly par, 5 booking scenarios</td><td class="n">−64% to −87%</td><td class="n">—</td></tr>
+<tr><td>Share of ordered units that expire</td><td class="n">0.6–1.9%</td><td class="n">4.3–6.1%</td></tr>
+</tbody>
+</table>
+<p>Most of the gain comes from updating the order daily. The appointment calendar then roughly halves the waste that is left. <a href="results.html">See all ten charts</a>.</p>
+
+<h2>Scope and limitations</h2>
+<ul>
+<li><strong>This is a simulation, not measured savings.</strong> The hospital is simulated and calibrated to public data. We have not validated the model on a real hospital's records.</li>
+<li><strong>Waste and shortages trade off.</strong> In some scenarios the model has a few more shortage days than the monthly par; in others it has fewer. Read the two together.</li>
+<li><strong>Delivery rules are assumptions:</strong> one delivery each morning, none on Sunday, 2–4 days of shelf life on arrival.</li>
+<li><strong>Not modelled:</strong> blood-group matching, irradiated or CMV-safe units, and pathogen-reduced products.</li>
+<li><strong>Rare surges</strong>, such as a massive transfusion, can still cause shortages. The model plans for typical days.</li>
+</ul>
+<p>A real pilot would need a hospital's own history: daily units used, units used by booked patients, and units booked the evening before. The model would refit on that data and choose its coverage level on a held-out year.</p>
+</main>
+</body>
+</html>

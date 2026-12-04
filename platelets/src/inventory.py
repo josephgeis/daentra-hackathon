@@ -13,12 +13,13 @@ Rules (simple, stated, easy to defend in a demo):
 A policy is a function policy(t, ctx) -> order-up-to level S covering the days until the next
 delivery: ctx["horizon"] is 1 normally, 2 when tomorrow is Saturday. Rows t+1..t+horizon of
 ctx["feats"] are the days to cover; only use their *features*, not their y_ targets (except oracle).
-The order is max(0, S - stock on hand at end of day t).
+The order is max(0, ceil(S - stock on hand at end of day t)): any shortfall is rounded up to a whole unit.
 
 Usage:
   python platelets/src/inventory.py            # runs baseline policies on the test period
   from inventory import simulate_policy        # plug in a forecast column from your model
 """
+from math import ceil
 from pathlib import Path
 
 import numpy as np
@@ -56,7 +57,7 @@ def simulate_policy(feats, policy, start, end, seed=0, warmup_stock=10, usable=N
             ctx = {"feats": f, "today": i, "horizon": horizon}
             S = policy(i, ctx)
             have = on_hand_eod if usable is None else usable(stock, i, ctx)
-            order = max(0, int(round(S)) - have)
+            order = max(0, ceil(S - have))  # round up, as the app and forecast.py do
             stock += list(rng.integers(2, 5, size=order))
         log.append((f.date[i], demand, issued, short, expired, on_hand_eod, order))
     log = pd.DataFrame(log, columns=["date", "demand", "issued", "short", "expired",

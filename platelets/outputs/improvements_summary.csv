@@ -1,31 +1,31 @@
 scenario,variant,units_expired,waste_pct,shortage_days,short_units,avg_on_hand,curve_best_expired_2024,expired_vs_current_pct
-as written,current,27.33,0.67,8.33,24.0,9.81,36.0,0.0
-as written,weekday sd,28.67,0.71,11.0,31.67,9.47,50.0,5.0
-as written,shelf-life aware,27.33,0.67,8.33,24.0,9.81,36.0,0.0
-as written,Saturday buffer,28.0,0.69,10.0,28.67,9.78,36.0,2.0
-as written,Saturday + shelf,27.67,0.69,9.67,28.33,9.79,30.67,1.0
-as written,all three,23.0,0.57,9.33,30.67,9.28,34.67,-16.0
-Wales audit (~77% used),current,23.0,0.54,9.0,24.33,9.58,28.33,0.0
-Wales audit (~77% used),weekday sd,31.33,0.73,8.33,26.67,9.74,37.67,36.0
-Wales audit (~77% used),shelf-life aware,23.0,0.54,9.0,24.33,9.59,28.33,0.0
-Wales audit (~77% used),Saturday buffer,21.33,0.5,9.33,24.67,9.43,22.33,-7.0
-Wales audit (~77% used),Saturday + shelf,21.33,0.5,9.33,24.67,9.44,22.33,-7.0
-Wales audit (~77% used),all three,21.67,0.51,9.67,30.0,9.19,23.67,-6.0
-Parkland no-shows (16% outpt),current,46.33,1.15,7.0,19.0,10.07,29.0,0.0
-Parkland no-shows (16% outpt),weekday sd,37.33,0.93,8.33,21.33,9.76,37.67,-19.0
-Parkland no-shows (16% outpt),shelf-life aware,46.33,1.15,7.0,19.0,10.07,29.67,0.0
-Parkland no-shows (16% outpt),Saturday buffer,38.0,0.95,5.33,23.67,10.2,25.67,-18.0
-Parkland no-shows (16% outpt),Saturday + shelf,38.0,0.95,5.33,23.67,10.21,25.67,-18.0
-Parkland no-shows (16% outpt),all three,29.33,0.73,7.0,21.67,10.06,28.0,-37.0
-pessimistic (~50% used),current,58.0,1.57,5.67,13.67,10.5,47.67,0.0
-pessimistic (~50% used),weekday sd,66.33,1.78,6.33,15.67,10.61,62.0,14.0
-pessimistic (~50% used),shelf-life aware,58.0,1.57,5.67,13.67,10.51,47.67,0.0
-pessimistic (~50% used),Saturday buffer,53.0,1.44,6.67,20.67,10.29,37.0,-9.0
-pessimistic (~50% used),Saturday + shelf,53.0,1.44,6.67,20.67,10.32,37.33,-9.0
-pessimistic (~50% used),all three,44.33,1.2,6.0,20.67,10.24,36.0,-24.0
-chaotic (25% cancel),current,65.0,1.99,9.67,20.67,9.26,82.0,0.0
-chaotic (25% cancel),weekday sd,65.33,2.01,12.0,32.0,8.68,93.33,1.0
-chaotic (25% cancel),shelf-life aware,65.0,1.99,9.67,20.67,9.27,82.0,0.0
-chaotic (25% cancel),Saturday buffer,67.33,2.06,11.33,25.0,9.01,63.33,4.0
-chaotic (25% cancel),Saturday + shelf,67.33,2.06,11.33,25.0,9.01,63.67,4.0
-chaotic (25% cancel),all three,60.33,1.86,14.0,38.33,8.67,69.67,-7.0
+as written,current,28.0,0.69,9.0,25.67,9.67,36.0,0.0
+as written,weekday sd,26.67,0.66,10.0,30.67,9.45,49.67,-5.0
+as written,shelf-life aware,28.0,0.69,9.0,25.67,9.67,36.0,0.0
+as written,Saturday buffer,24.33,0.6,9.67,27.67,9.4,36.0,-13.0
+as written,Saturday + shelf,25.0,0.62,9.33,27.67,9.51,30.67,-11.0
+as written,all three,26.0,0.65,11.0,33.0,9.32,35.0,-7.0
+Wales audit (~77% used),current,24.67,0.58,9.0,23.67,9.67,30.67,0.0
+Wales audit (~77% used),weekday sd,24.0,0.56,8.67,26.67,9.62,39.0,-3.0
+Wales audit (~77% used),shelf-life aware,24.67,0.58,9.0,23.67,9.68,30.67,0.0
+Wales audit (~77% used),Saturday buffer,26.67,0.62,7.0,21.67,9.93,25.67,8.0
+Wales audit (~77% used),Saturday + shelf,26.67,0.62,7.0,21.67,9.93,25.67,8.0
+Wales audit (~77% used),all three,20.67,0.49,9.33,27.0,9.59,23.67,-16.0
+Parkland no-shows (16% outpt),current,45.0,1.12,7.0,20.67,9.91,29.33,0.0
+Parkland no-shows (16% outpt),weekday sd,36.67,0.91,9.0,21.67,9.74,35.0,-19.0
+Parkland no-shows (16% outpt),shelf-life aware,45.0,1.12,7.0,20.67,9.91,30.0,0.0
+Parkland no-shows (16% outpt),Saturday buffer,33.0,0.83,6.0,22.33,9.91,26.0,-27.0
+Parkland no-shows (16% outpt),Saturday + shelf,33.0,0.83,6.0,22.33,9.91,26.0,-27.0
+Parkland no-shows (16% outpt),all three,28.0,0.7,7.67,24.67,9.66,24.67,-38.0
+pessimistic (~50% used),current,59.33,1.61,5.0,13.0,10.47,49.67,0.0
+pessimistic (~50% used),weekday sd,66.0,1.78,6.33,16.33,10.55,60.33,11.0
+pessimistic (~50% used),shelf-life aware,59.33,1.61,5.0,13.0,10.48,49.67,0.0
+pessimistic (~50% used),Saturday buffer,49.33,1.34,6.33,17.33,10.17,39.33,-17.0
+pessimistic (~50% used),Saturday + shelf,49.33,1.34,6.33,17.33,10.2,39.33,-17.0
+pessimistic (~50% used),all three,48.33,1.31,5.67,20.33,10.46,37.33,-19.0
+chaotic (25% cancel),current,63.33,1.94,10.33,21.67,9.16,76.33,0.0
+chaotic (25% cancel),weekday sd,72.67,2.23,11.33,29.33,8.79,89.67,15.0
+chaotic (25% cancel),shelf-life aware,63.33,1.94,10.33,21.67,9.17,76.33,0.0
+chaotic (25% cancel),Saturday buffer,60.0,1.85,11.33,32.0,9.05,64.0,-5.0
+chaotic (25% cancel),Saturday + shelf,60.67,1.87,11.33,31.67,9.07,64.0,-4.0
+chaotic (25% cancel),all three,61.67,1.89,12.67,34.67,8.75,64.67,-3.0
