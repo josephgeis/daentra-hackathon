@@ -1,5 +1,5 @@
 import { Sidebar } from "@/components/sidebar";
-import { Button } from "@/components/ui/button";
+import { ReportFilter } from "./report-filter";
 import { db } from "@/lib/db";
 import {
   dailyHistory,
@@ -133,40 +133,13 @@ export default async function PlateletOrderPage({
 
   return frame(
     <>
-      <form action="/platelet-order" className="report-filter">
-        <label>
-          Order evening
-          <input
-            type="date"
-            name="date"
-            max={latest}
-            required
-            defaultValue={date}
-          />
-        </label>
-        <label>
-          Units on the shelf
-          <input
-            type="number"
-            name="on_hand"
-            min={0}
-            step={1}
-            placeholder={isLatest ? undefined : "count"}
-            defaultValue={onHandParam ?? (isLatest ? onHand : undefined)}
-          />
-        </label>
-        <label>
-          Coverage level
-          <select name="coverage" defaultValue={level.key}>
-            {COVERAGE_LEVELS.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button type="submit">Recommend</Button>
-      </form>
+      <ReportFilter
+        latest={latest}
+        date={date}
+        onHand={onHandParam ?? (isLatest ? onHand : undefined)}
+        isLatest={isLatest}
+        coverage={level.key}
+      />
 
       {missingDays.length > 0 && (
         <p className="report-message" role="status">
