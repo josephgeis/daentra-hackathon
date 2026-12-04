@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platelet model results in charts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav class="site"><div class="wrap"><a href="index.html">Memo</a><a href="results.html" aria-current="page">Results in charts</a><a href="https://github.com/josephgeis/daentra-hackathon">Code on GitHub</a></div></nav>
+<main class="sheet">
+<h1 class="top">Ordering platelets from our model cuts waste 86%</h1>
+<p class="lead">We compared the model (a daily weekday pattern plus the appointment calendar) with the ways blood banks set standing orders today, in a simulated 400-bed hospital calibrated to public data. Each policy's coverage level was set on 2023 to keep shortages to about 2% of days, then locked and tested on 2024.</p>
+<div class="kf">
+<div><b>28 units</b><span>expired in 2024 with our model</span></div>
+<div><b>198 units</b><span>with a monthly par (typical practice)</span></div>
+<div><b>−64% to −87%</b><span>vs monthly par, across every booking scenario tested</span></div>
+</div>
+
+<section class="ex" id="headline"><span class="n">Exhibit 1</span><h2>Waste by ordering policy</h2>
+<p>Units expired in 2024 for each policy, with the change against the monthly par and each policy's shortage days. Our model has about 9 shortage days to the monthly par's 5, both close to the 2% target of about 7.</p>
+<figure><img src="figures/1_headline_units_expired.png" alt="Bar chart of units expired in 2024: fixed par 297, monthly par 198, monthly par by weekday 118, daily forecast without calendar 75, our model 28 (86% less than monthly par)."></figure></section>
+
+<section class="ex" id="scenarios"><span class="n">Exhibit 2</span><h2>The result holds under every booking assumption</h2>
+<p>The same comparison under five booked-versus-used scenarios, anchored to the Wales platelet audit and Parkland infusion no-show data.</p>
+<figure><img src="figures/2_by_booking_scenario.png" alt="Five panels of bars, one per booking scenario. Units expired in 2024, our model versus monthly par: default 28 vs 198 (−86%), Wales audit rates 25 vs 189 (−87%), Parkland no-shows 45 vs 195 (−77%), pessimistic 59 vs 166 (−64%), 25% cancellations 63 vs 210 (−70%)."></figure></section>
+
+<section class="ex" id="tradeoff"><span class="n">Exhibit 3</span><h2>Lower waste at every shortage level</h2>
+<p>Each line sweeps one policy's coverage level. Bottom-left is better, and big dots mark the setting each policy chose on 2023. This chart shows one simulated year (run 1 of 3): monthly par wastes 156 units here, against 198 averaged over all 3 runs in Exhibit 1.</p>
+<figure><img src="figures/3_waste_vs_shortage_tradeoff.png" alt="Waste versus shortage-day curves. Our model's curve lies closest to the origin; at the settings chosen on 2023 it expires 28 units versus 156 for monthly par in this run."></figure></section>
+
+<section class="ex" id="cumulative"><span class="n">Exhibit 4</span><h2>Waste through the year</h2>
+<p>Running total of expired units in 2024. Par levels keep adding waste; the model stays nearly flat. Same single run as Exhibit 3.</p>
+<figure><img src="figures/4_cumulative_waste_2024.png" alt="Cumulative expired units through 2024: fixed par 204, monthly par 156, monthly par by weekday 120, daily forecast without calendar 49, our model 28."></figure></section>
+
+<section class="ex" id="zoom"><span class="n">Exhibit 5</span><h2>Why it works: stock follows expected use</h2>
+<p>Six weeks of daily stock against usage. The monthly par carries a fixed cushion that spoils on quiet days: 24 units expired in these six weeks, against 10 for the model. Same single run as Exhibits 3 and 4.</p>
+<figure><img src="figures/5_stock_vs_demand_zoom.png" alt="Two panels over six weeks in spring 2024. Monthly par stock holds near 20 units with spikes on Saturdays and 24 units expire; the model's stock follows daily use more closely and 10 units expire."></figure></section>
+
+<section class="ex" id="flu"><span class="n">Exhibit 6</span><h2>Flu and weather data don't help</h2>
+<p>Tested at five effect strengths, including estimates from real FARS crash and HHS hospital census data and twice the original assumption. The simple model expires 27–37 units at every strength; machine learning with or without flu and weather does no better. The differences are within run-to-run noise.</p>
+<figure><img src="figures/6_flu_weather_no_gain.png" alt="Units expired in 2024 across five flu and weather effect strengths: calendar plus weekday average 27 to 37, machine learning on the hospital's own data 39 to 54, machine learning with flu and weather 31 to 50."></figure></section>
+
+<section class="ex" id="rates"><span class="n">Exhibit 7</span><h2>Waste and shortages as rates</h2>
+<p>The model lets 0.6–1.9% of ordered units expire, against 4.3–6.1% for the monthly par. Both run short on 1.4–3.2% of days; the model has more shortage days in the default, Wales and cancellation scenarios and fewer in the Parkland and pessimistic ones.</p>
+<figure><img src="figures/7_waste_and_shortage_rates.png" alt="Two panels by booking scenario, monthly par versus our model. Percent of ordered units expired: default 4.7 vs 0.7, Wales 4.3 vs 0.6, Parkland 4.7 vs 1.1, pessimistic 4.4 vs 1.6, cancellations 6.1 vs 1.9. Percent of days with a shortage: default 1.4 vs 2.5, Wales 1.5 vs 2.5, Parkland 3.2 vs 1.9, pessimistic 3.1 vs 1.4, cancellations 1.4 vs 2.8."></figure></section>
+
+<section class="ex" id="didnt-help"><span class="n">Exhibit 8</span><h2>Reshaping the safety stock trades waste for shortages</h2>
+<p>Five variants of the safety stock, each tuned on 2023 and scored on 2024. A separate Saturday coverage level cuts waste 12% but leaves 16% more units short; the others either change nothing or add shortages. None is clearly better, so the model keeps one coverage level.</p>
+<figure><img src="figures/8_what_didnt_help.png" alt="Two bar panels for six safety-stock variants. Units expired: current 44.1, weekday uncertainty 45.2, shelf-life-aware 44.1, Saturday coverage level 38.7, Saturday plus shelf-life 38.9, all three 36.9. Units short: 20.9, 24.9, 20.9, 24.2, 24.1, 27.9."></figure></section>
+
+<section class="ex" id="example"><span class="n">Exhibit 9</span><h2>One evening's order, step by step</h2>
+<p>The model's output for Tuesday evening, June 11 2024: 14 units booked for tomorrow and 7 on the shelf. It orders 20.</p>
+<figure><img src="figures/9_how_the_order_is_built.png" alt="Waterfall chart: booked 14 units times 65% used adds 9.1, emergency use adds 7.7, safety stock adds 9.7 for a target of 26.5, minus 7 already on the shelf gives an order of 20."></figure></section>
+
+<section class="ex" id="coverage"><span class="n">Exhibit 10</span><h2>What the coverage level does</h2>
+<p>The coverage level is the one setting left to the hospital: the planned chance that stock covers a day's use. Raising it trades waste for fewer shortages. The recommended 98% was chosen on 2023; from about 99.2% upward the model wastes less and runs short less often than a monthly par.</p>
+<figure><img src="figures/10_coverage_level_tradeoff.png" alt="Two stacked line charts against the coverage level from 84% to 99.9%, mean of 3 simulated years in 2024. Units expired rise from 18 at 95% to 27 at the recommended 98%, 71 at 99.5% and 107 at 99.9%, all below the monthly par's 198. Shortage days fall from 13.3 at 95% to 8.3 at 98% and 3.3 at 99.5%; the monthly par has 5."></figure></section>
+
+<p class="note">All hospital data is simulated. Real inputs: Utah flu activity, Salt Lake City weather, national blood utilization survey volumes, and effect sizes estimated from NHTSA FARS fatal-crash and HHS hospital census data. Results show what the method does in simulation; they are not measured savings at a real hospital.</p>
+</main>
+</body>
+</html>

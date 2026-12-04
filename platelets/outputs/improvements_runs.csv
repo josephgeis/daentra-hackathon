@@ -1,91 +1,91 @@
 scenario,seed,variant,z_week,z_saturday,units_expired,waste_pct,shortage_days,short_units,avg_on_hand,curve_best_expired_2024
-as written,20261203,current,2.2,2.2,28,0.68,6,20,9.81,28
-as written,20261203,weekday sd,2.0,2.0,29,0.71,12,33,9.26,42
-as written,20261203,shelf-life aware,2.2,2.2,28,0.68,6,20,9.81,28
-as written,20261203,Saturday buffer,2.2,1.8,25,0.61,8,22,9.32,26
-as written,20261203,Saturday + shelf,2.2,1.8,25,0.61,8,22,9.32,26
-as written,20261203,all three,2.2,1.4,21,0.51,9,24,8.9,25
-as written,20261204,current,2.2,2.2,39,0.96,12,34,9.96,74
-as written,20261204,weekday sd,2.1,2.1,42,1.04,15,44,9.55,97
-as written,20261204,shelf-life aware,2.2,2.2,39,0.96,12,34,9.96,74
-as written,20261204,Saturday buffer,2.2,2.2,39,0.96,12,34,9.96,76
-as written,20261204,Saturday + shelf,2.2,2.2,39,0.96,12,34,9.96,60
-as written,20261204,all three,2.2,2.0,41,1.02,12,43,9.73,72
-as written,20261205,current,2.2,2.2,15,0.38,7,18,9.65,6
-as written,20261205,weekday sd,2.2,2.2,15,0.38,6,18,9.61,11
-as written,20261205,shelf-life aware,2.2,2.2,15,0.38,7,18,9.66,6
-as written,20261205,Saturday buffer,2.8,1.2,20,0.51,10,30,10.06,6
-as written,20261205,Saturday + shelf,2.8,1.2,19,0.49,9,29,10.09,6
-as written,20261205,all three,2.4,1.4,7,0.18,7,25,9.22,7
-Wales audit (~77% used),20261203,current,2.1,2.1,10,0.23,8,23,9.4,28
-Wales audit (~77% used),20261203,weekday sd,2.2,2.2,34,0.78,8,24,9.9,40
-Wales audit (~77% used),20261203,shelf-life aware,2.1,2.1,10,0.23,8,23,9.4,28
-Wales audit (~77% used),20261203,Saturday buffer,2.2,1.6,8,0.18,9,22,9.02,8
-Wales audit (~77% used),20261203,Saturday + shelf,2.2,1.6,8,0.18,9,22,9.02,8
-Wales audit (~77% used),20261203,all three,2.2,1.6,11,0.25,8,24,9.07,9
-Wales audit (~77% used),20261204,current,2.2,2.2,47,1.1,12,30,10.02,52
-Wales audit (~77% used),20261204,weekday sd,2.1,2.1,40,0.94,11,38,9.65,63
-Wales audit (~77% used),20261204,shelf-life aware,2.2,2.2,47,1.1,12,30,10.04,52
-Wales audit (~77% used),20261204,Saturday buffer,2.2,2.2,47,1.1,12,30,10.02,52
-Wales audit (~77% used),20261204,Saturday + shelf,2.2,2.2,47,1.1,12,30,10.04,52
-Wales audit (~77% used),20261204,all three,2.0,2.2,45,1.05,13,41,9.51,54
-Wales audit (~77% used),20261205,current,2.1,2.1,12,0.29,7,20,9.32,5
-Wales audit (~77% used),20261205,weekday sd,2.2,2.2,20,0.48,6,18,9.68,10
-Wales audit (~77% used),20261205,shelf-life aware,2.1,2.1,12,0.29,7,20,9.32,5
-Wales audit (~77% used),20261205,Saturday buffer,2.2,1.8,9,0.22,7,22,9.26,7
-Wales audit (~77% used),20261205,Saturday + shelf,2.2,1.8,9,0.22,7,22,9.26,7
-Wales audit (~77% used),20261205,all three,2.2,1.6,9,0.22,8,25,8.99,8
-Parkland no-shows (16% outpt),20261203,current,2.0,2.0,31,0.77,9,25,9.36,34
-Parkland no-shows (16% outpt),20261203,weekday sd,2.0,2.0,30,0.75,11,24,9.52,35
-Parkland no-shows (16% outpt),20261203,shelf-life aware,2.0,2.0,31,0.77,9,25,9.36,36
-Parkland no-shows (16% outpt),20261203,Saturday buffer,2.6,1.6,32,0.8,6,27,10.46,29
-Parkland no-shows (16% outpt),20261203,Saturday + shelf,2.6,1.6,32,0.8,6,27,10.47,29
-Parkland no-shows (16% outpt),20261203,all three,2.2,1.6,28,0.7,9,26,9.46,31
-Parkland no-shows (16% outpt),20261204,current,2.0,2.0,11,0.28,11,29,8.22,14
-Parkland no-shows (16% outpt),20261204,weekday sd,1.9,1.9,11,0.28,12,36,7.94,30
-Parkland no-shows (16% outpt),20261204,shelf-life aware,2.0,2.0,11,0.28,11,29,8.22,14
-Parkland no-shows (16% outpt),20261204,Saturday buffer,2.6,1.2,11,0.28,8,37,8.79,8
-Parkland no-shows (16% outpt),20261204,Saturday + shelf,2.6,1.2,11,0.28,8,37,8.79,8
-Parkland no-shows (16% outpt),20261204,all three,2.6,1.2,8,0.2,9,34,8.67,13
-Parkland no-shows (16% outpt),20261205,current,2.7,2.7,97,2.4,1,3,12.63,39
-Parkland no-shows (16% outpt),20261205,weekday sd,2.5,2.5,71,1.77,2,4,11.81,48
-Parkland no-shows (16% outpt),20261205,shelf-life aware,2.7,2.7,97,2.4,1,3,12.63,39
-Parkland no-shows (16% outpt),20261205,Saturday buffer,2.2,2.8,71,1.77,2,7,11.36,40
-Parkland no-shows (16% outpt),20261205,Saturday + shelf,2.2,2.8,71,1.77,2,7,11.36,40
-Parkland no-shows (16% outpt),20261205,all three,2.8,2.0,52,1.3,3,5,12.04,40
-pessimistic (~50% used),20261203,current,2.3,2.3,39,1.07,6,19,10.16,29
-pessimistic (~50% used),20261203,weekday sd,2.2,2.2,34,0.93,8,23,9.91,51
-pessimistic (~50% used),20261203,shelf-life aware,2.3,2.3,39,1.07,6,19,10.16,29
-pessimistic (~50% used),20261203,Saturday buffer,2.0,2.6,43,1.18,9,24,9.79,23
-pessimistic (~50% used),20261203,Saturday + shelf,2.0,2.6,43,1.18,9,24,9.79,23
-pessimistic (~50% used),20261203,all three,2.4,1.8,30,0.82,6,23,9.84,25
-pessimistic (~50% used),20261204,current,2.3,2.3,41,1.07,5,9,10.76,34
-pessimistic (~50% used),20261204,weekday sd,2.5,2.5,78,2.02,3,8,11.62,36
-pessimistic (~50% used),20261204,shelf-life aware,2.3,2.3,41,1.07,5,9,10.77,34
-pessimistic (~50% used),20261204,Saturday buffer,2.4,2.0,37,0.97,4,9,10.66,27
-pessimistic (~50% used),20261204,Saturday + shelf,2.4,2.0,37,0.97,4,9,10.67,27
-pessimistic (~50% used),20261204,all three,2.6,1.8,41,1.07,5,11,10.91,21
-pessimistic (~50% used),20261205,current,2.4,2.4,94,2.57,6,13,10.58,80
-pessimistic (~50% used),20261205,weekday sd,2.3,2.3,87,2.39,8,16,10.3,99
-pessimistic (~50% used),20261205,shelf-life aware,2.4,2.4,94,2.57,6,13,10.6,80
-pessimistic (~50% used),20261205,Saturday buffer,2.8,1.4,79,2.18,7,29,10.42,61
-pessimistic (~50% used),20261205,Saturday + shelf,2.8,1.4,79,2.18,7,29,10.49,62
-pessimistic (~50% used),20261205,all three,2.6,1.4,62,1.72,7,28,9.97,62
-chaotic (25% cancel),20261203,current,2.4,2.4,101,3.18,4,9,9.99,100
-chaotic (25% cancel),20261203,weekday sd,2.0,2.0,103,3.26,8,29,8.6,112
-chaotic (25% cancel),20261203,shelf-life aware,2.4,2.4,101,3.18,4,9,10.01,100
-chaotic (25% cancel),20261203,Saturday buffer,2.2,2.4,103,3.25,8,15,9.48,95
-chaotic (25% cancel),20261203,Saturday + shelf,2.2,2.4,103,3.25,8,15,9.48,96
-chaotic (25% cancel),20261203,all three,2.4,1.2,71,2.29,14,49,8.51,111
-chaotic (25% cancel),20261204,current,1.9,1.9,34,1.07,14,25,8.2,53
-chaotic (25% cancel),20261204,weekday sd,1.9,1.9,33,1.04,14,27,8.18,53
-chaotic (25% cancel),20261204,shelf-life aware,1.9,1.9,34,1.07,14,25,8.2,53
-chaotic (25% cancel),20261204,Saturday buffer,1.8,2.0,37,1.17,15,30,8.07,44
-chaotic (25% cancel),20261204,Saturday + shelf,1.8,2.0,37,1.17,15,30,8.07,44
-chaotic (25% cancel),20261204,all three,2.0,1.8,50,1.57,14,26,8.24,45
-chaotic (25% cancel),20261205,current,2.3,2.3,60,1.71,11,28,9.6,93
-chaotic (25% cancel),20261205,weekday sd,2.2,2.2,60,1.72,14,40,9.27,115
-chaotic (25% cancel),20261205,shelf-life aware,2.3,2.3,60,1.71,11,28,9.6,93
-chaotic (25% cancel),20261205,Saturday buffer,2.2,2.4,62,1.77,11,30,9.49,51
-chaotic (25% cancel),20261205,Saturday + shelf,2.2,2.4,62,1.77,11,30,9.49,51
-chaotic (25% cancel),20261205,all three,2.2,2.2,60,1.72,14,40,9.27,53
+as written,20261203,current,2.0,2.0,28,0.68,7,22,9.55,28
+as written,20261203,weekday sd,1.9,1.9,27,0.66,11,31,9.33,42
+as written,20261203,shelf-life aware,2.0,2.0,28,0.68,7,22,9.55,28
+as written,20261203,Saturday buffer,2.0,1.6,21,0.51,9,24,9.1,27
+as written,20261203,Saturday + shelf,2.0,1.6,21,0.51,9,24,9.1,27
+as written,20261203,all three,2.0,1.4,22,0.54,11,30,8.85,27
+as written,20261204,current,2.0,2.0,42,1.04,13,38,9.66,74
+as written,20261204,weekday sd,2.0,2.0,42,1.04,13,42,9.63,96
+as written,20261204,shelf-life aware,2.0,2.0,42,1.04,13,38,9.67,74
+as written,20261204,Saturday buffer,2.0,2.0,42,1.04,13,38,9.66,73
+as written,20261204,Saturday + shelf,2.0,2.0,42,1.04,13,38,9.67,57
+as written,20261204,all three,2.0,2.0,42,1.04,13,42,9.64,73
+as written,20261205,current,2.1,2.1,14,0.36,7,17,9.79,6
+as written,20261205,weekday sd,2.0,2.0,11,0.28,6,19,9.38,11
+as written,20261205,shelf-life aware,2.1,2.1,14,0.36,7,17,9.8,6
+as written,20261205,Saturday buffer,2.2,1.6,10,0.26,7,21,9.45,8
+as written,20261205,Saturday + shelf,2.4,1.4,12,0.31,6,21,9.76,8
+as written,20261205,all three,2.4,1.2,14,0.36,9,27,9.46,5
+Wales audit (~77% used),20261203,current,2.0,2.0,15,0.34,8,21,9.48,31
+Wales audit (~77% used),20261203,weekday sd,2.0,2.0,18,0.41,8,24,9.69,41
+Wales audit (~77% used),20261203,shelf-life aware,2.0,2.0,15,0.34,8,21,9.48,31
+Wales audit (~77% used),20261203,Saturday buffer,2.4,1.6,26,0.59,5,15,9.98,15
+Wales audit (~77% used),20261203,Saturday + shelf,2.4,1.6,26,0.59,5,15,9.98,15
+Wales audit (~77% used),20261203,all three,2.2,1.2,9,0.21,9,23,8.99,8
+Wales audit (~77% used),20261204,current,2.1,2.1,47,1.1,12,30,10.11,52
+Wales audit (~77% used),20261204,weekday sd,2.0,2.0,41,0.96,11,36,9.75,66
+Wales audit (~77% used),20261204,shelf-life aware,2.1,2.1,47,1.1,12,30,10.12,52
+Wales audit (~77% used),20261204,Saturday buffer,2.2,2.0,47,1.1,10,31,10.27,57
+Wales audit (~77% used),20261204,Saturday + shelf,2.2,2.0,47,1.1,10,31,10.28,57
+Wales audit (~77% used),20261204,all three,2.4,1.8,41,0.96,12,37,10.57,55
+Wales audit (~77% used),20261205,current,2.0,2.0,12,0.29,7,20,9.43,9
+Wales audit (~77% used),20261205,weekday sd,2.0,2.0,13,0.31,7,20,9.43,10
+Wales audit (~77% used),20261205,shelf-life aware,2.0,2.0,12,0.29,7,20,9.43,9
+Wales audit (~77% used),20261205,Saturday buffer,2.2,1.6,7,0.17,6,19,9.54,5
+Wales audit (~77% used),20261205,Saturday + shelf,2.2,1.6,7,0.17,6,19,9.54,5
+Wales audit (~77% used),20261205,all three,2.0,1.8,12,0.29,7,21,9.2,8
+Parkland no-shows (16% outpt),20261203,current,1.9,1.9,31,0.77,9,25,9.45,36
+Parkland no-shows (16% outpt),20261203,weekday sd,1.9,1.9,29,0.72,10,22,9.59,34
+Parkland no-shows (16% outpt),20261203,shelf-life aware,1.9,1.9,31,0.77,9,25,9.45,38
+Parkland no-shows (16% outpt),20261203,Saturday buffer,2.2,1.8,30,0.75,7,20,10.13,30
+Parkland no-shows (16% outpt),20261203,Saturday + shelf,2.2,1.8,30,0.75,7,20,10.13,30
+Parkland no-shows (16% outpt),20261203,all three,2.0,1.4,28,0.7,9,32,9.16,28
+Parkland no-shows (16% outpt),20261204,current,1.8,1.8,7,0.18,11,33,8.02,14
+Parkland no-shows (16% outpt),20261204,weekday sd,1.7,1.7,9,0.23,15,39,7.78,27
+Parkland no-shows (16% outpt),20261204,shelf-life aware,1.8,1.8,7,0.18,11,33,8.02,14
+Parkland no-shows (16% outpt),20261204,Saturday buffer,2.4,1.0,7,0.18,9,40,8.61,10
+Parkland no-shows (16% outpt),20261204,Saturday + shelf,2.4,1.0,7,0.18,9,40,8.61,10
+Parkland no-shows (16% outpt),20261204,all three,2.4,1.0,5,0.13,10,36,8.48,6
+Parkland no-shows (16% outpt),20261205,current,2.5,2.5,97,2.4,1,4,12.26,38
+Parkland no-shows (16% outpt),20261205,weekday sd,2.4,2.4,72,1.79,2,4,11.86,44
+Parkland no-shows (16% outpt),20261205,shelf-life aware,2.5,2.5,97,2.4,1,4,12.26,38
+Parkland no-shows (16% outpt),20261205,Saturday buffer,2.0,2.6,62,1.55,2,7,11.0,38
+Parkland no-shows (16% outpt),20261205,Saturday + shelf,2.0,2.6,62,1.55,2,7,11.0,38
+Parkland no-shows (16% outpt),20261205,all three,2.4,2.0,51,1.28,4,6,11.34,40
+pessimistic (~50% used),20261203,current,2.2,2.2,46,1.26,5,17,10.24,30
+pessimistic (~50% used),20261203,weekday sd,2.1,2.1,39,1.07,7,22,9.99,39
+pessimistic (~50% used),20261203,shelf-life aware,2.2,2.2,46,1.26,5,17,10.24,30
+pessimistic (~50% used),20261203,Saturday buffer,2.0,2.2,39,1.07,7,21,9.79,24
+pessimistic (~50% used),20261203,Saturday + shelf,2.0,2.2,39,1.07,7,21,9.79,24
+pessimistic (~50% used),20261203,all three,2.8,1.4,41,1.12,5,20,10.8,25
+pessimistic (~50% used),20261204,current,2.2,2.2,48,1.25,4,8,10.84,35
+pessimistic (~50% used),20261204,weekday sd,2.3,2.3,72,1.87,4,11,11.28,36
+pessimistic (~50% used),20261204,shelf-life aware,2.2,2.2,48,1.25,4,8,10.86,35
+pessimistic (~50% used),20261204,Saturday buffer,2.2,2.0,38,1.0,5,9,10.62,26
+pessimistic (~50% used),20261204,Saturday + shelf,2.2,2.0,38,1.0,5,9,10.63,26
+pessimistic (~50% used),20261204,all three,2.4,1.8,41,1.07,5,10,10.9,27
+pessimistic (~50% used),20261205,current,2.2,2.2,84,2.31,6,14,10.32,84
+pessimistic (~50% used),20261205,weekday sd,2.2,2.2,87,2.39,8,16,10.37,106
+pessimistic (~50% used),20261205,shelf-life aware,2.2,2.2,84,2.31,6,14,10.35,84
+pessimistic (~50% used),20261205,Saturday buffer,2.4,1.6,71,1.96,7,22,10.11,68
+pessimistic (~50% used),20261205,Saturday + shelf,2.4,1.6,71,1.96,7,22,10.17,68
+pessimistic (~50% used),20261205,all three,2.4,1.2,63,1.75,7,31,9.68,60
+chaotic (25% cancel),20261203,current,2.2,2.2,100,3.15,6,12,9.77,100
+chaotic (25% cancel),20261203,weekday sd,1.9,1.9,105,3.32,8,27,8.71,112
+chaotic (25% cancel),20261203,shelf-life aware,2.2,2.2,100,3.15,6,12,9.79,100
+chaotic (25% cancel),20261203,Saturday buffer,2.6,1.2,74,2.37,9,39,9.61,97
+chaotic (25% cancel),20261203,Saturday + shelf,2.6,1.2,76,2.43,9,38,9.66,97
+chaotic (25% cancel),20261203,all three,2.2,1.2,74,2.38,13,46,8.51,111
+chaotic (25% cancel),20261204,current,1.7,1.7,30,0.95,14,26,8.0,51
+chaotic (25% cancel),20261204,weekday sd,1.8,1.8,47,1.48,14,26,8.28,53
+chaotic (25% cancel),20261204,shelf-life aware,1.7,1.7,30,0.95,14,26,8.0,51
+chaotic (25% cancel),20261204,Saturday buffer,1.8,1.8,50,1.57,13,24,8.29,45
+chaotic (25% cancel),20261204,Saturday + shelf,1.8,1.8,50,1.57,13,24,8.3,45
+chaotic (25% cancel),20261204,all three,1.8,1.8,47,1.48,14,26,8.28,33
+chaotic (25% cancel),20261205,current,2.2,2.2,60,1.71,11,27,9.72,78
+chaotic (25% cancel),20261205,weekday sd,2.1,2.1,66,1.88,12,35,9.38,104
+chaotic (25% cancel),20261205,shelf-life aware,2.2,2.2,60,1.71,11,27,9.72,78
+chaotic (25% cancel),20261205,Saturday buffer,2.0,2.2,56,1.6,12,33,9.24,50
+chaotic (25% cancel),20261205,Saturday + shelf,2.0,2.2,56,1.6,12,33,9.24,50
+chaotic (25% cancel),20261205,all three,2.2,2.0,64,1.82,11,32,9.47,50

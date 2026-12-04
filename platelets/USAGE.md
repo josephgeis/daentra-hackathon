@@ -2,7 +2,7 @@
 
 `platelets/src/forecast.py` recommends how many platelet units to order each evening for next-morning delivery.
 It uses the appointment calendar, the recent weekday pattern of emergency use, and safety stock for a chosen coverage level.
-The historical "Our forecast" charts (`platelets/outputs/figures/`) use nearest-unit rounding.
+Orders are rounded up to the next whole unit, in the recommender, the app and every simulated comparison.
 
 Requirements: Python 3.10+ with `pandas` and `numpy` (`pip install -r requirements.txt` from the repo root).
 
@@ -112,8 +112,8 @@ which is 99.06%. `forecast.coverage_to_z(99)` looks a level up, and `forecast.z_
 coverage of any z.
 
 The default
-2.1 comes from the original nearest-unit simulation. Repeating the 2023 tuning with round-up ordering
-selects 2.0 on the simulated history. To choose one for your own hospital:
+2.1 was chosen on 2023 with round-up ordering: averaged over the 5 booking scenarios × 3 seeds, the 2023 tuning
+selects 2.1 (about 2.0 in the default scenario alone). To choose one for your own hospital:
 
 ```python
 from forecast import choose_safety_z, z_to_coverage
@@ -143,7 +143,7 @@ round-up order rule and the default 98% coverage (z = 2.1). The model was fit on
 | Average units on the shelf at night | 9.93 |
 
 The [historical comparison](../README.md#results-simulated) reports the monthly-reset par level and other
-policies under the original nearest-unit rule. The hospital's demand is simulated and calibrated to published data.
+policies with the same round-up rule. The hospital's demand is simulated and calibrated to published data.
 
 ## Limits
 

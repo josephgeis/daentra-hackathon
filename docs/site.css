@@ -1,0 +1,34 @@
+/* Shared style for the GitHub Pages site: a plain, well-set report. White sheet, near-black ink, one blood-red accent. */
+:root{color-scheme:light dark;--bg:#fff;--ink:#141414;--mute:#5b5b5b;--rule:#d9d9d9;--red:#b3131b;--par:#9a9a9a;--code:#f4f4f4}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--ink:#ececec;--mute:#a8a8a8;--rule:#3a3a3a;--red:#ff6b6b;--par:#6f6f6f;--code:#1f1f1f}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+nav.site{border-bottom:1px solid var(--rule);font:14px/1 Inter,system-ui,sans-serif}
+nav.site .wrap{max-width:760px;margin:0 auto;padding:14px max(5vw,18px);display:flex;flex-wrap:wrap;gap:8px 22px}
+nav.site a{text-decoration:none;color:var(--mute);padding:6px 0}
+nav.site a[aria-current]{color:var(--ink);font-weight:600;border-bottom:2px solid var(--red)}
+.sheet{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,18px) 72px}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.08;font-weight:600;margin:0 0 18px;text-wrap:balance}
+.top{border-top:3px solid var(--red);padding-top:20px}
+.lead{font-size:19px}
+h2{font:600 18px/1.3 Inter,system-ui,sans-serif;margin:40px 0 8px;padding-top:16px;border-top:1px solid var(--rule)}
+p,li{max-width:70ch}ul{padding-left:1.2em}li{margin:5px 0}
+code{font-size:.88em;overflow-wrap:anywhere}
+pre{background:var(--code);padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:14.5px;line-height:1.5}
+pre code{overflow-wrap:normal}
+.fig{margin:22px 0 8px;font:15px/1.4 Inter,system-ui,sans-serif}
+.row{display:grid;grid-template-columns:9em 1fr;align-items:center;gap:12px;margin:10px 0}
+.track{display:flex;align-items:center;gap:8px}
+.bar{height:26px;border-radius:0 4px 4px 0;flex:none}.bar.par{background:var(--par)}.bar.ours{background:var(--red)}
+.track b{white-space:nowrap}
+.cap,.note{color:var(--mute);font-size:13.5px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font:15px/1.45 Inter,system-ui,sans-serif;margin:14px 0}
+th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}td.n,th.n{text-align:right;white-space:nowrap}
+figure{margin:18px 0 0}figure img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;background:#fff}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:22px 0 4px;font-family:Inter,system-ui,sans-serif}
+.kf div{border-top:2px solid var(--red);padding-top:8px}.kf b{display:block;font-size:26px;line-height:1.15}.kf span{color:var(--mute);font-size:14px}
+.ex .n{display:block;font:600 13px Inter,system-ui,sans-serif;color:var(--red);margin-bottom:2px}
+.ex h2{margin-top:0}.ex{margin-top:44px;padding-top:16px;border-top:1px solid var(--rule)}.ex h2{border:0;padding:0}
+@media(max-width:600px){.row{grid-template-columns:7em 1fr}table{font-size:13.5px}}

@@ -16,25 +16,24 @@ and much of that cushion expires.
 
 Simulated 400-bed hospital, test year 2024, mean of 3 simulation seeds. Every policy's coverage level was chosen on
 2023 (least waste with shortages on at most 2% of days) and then locked, so 2024 was never used for tuning.
-The comparisons below and the archived charts use the original nearest-unit rounding. The current
-recommender rounds up to the next whole unit, with a separate replay in [the model usage guide](platelets/USAGE.md#how-well-it-does-simulated).
+Orders are rounded up to the next whole unit, as the recommender and the app do.
 
 | | Our forecast | Monthly par (typical practice) |
 |---|---|---|
-| Units expired in 2024, default scenario | **27** (−86%) | 199 |
-| Change vs monthly par, across 5 booking scenarios | **−65% to −88%** | |
-| Share of ordered units that expire | **0.5–2.0%** | 4.4–6.3% |
-| Days with a shortage (of 366) | 5.7–9.7 | 5.0–12.0 |
+| Units expired in 2024, default scenario | **28** (−86%) | 198 |
+| Change vs monthly par, across 5 booking scenarios | **−64% to −87%** | |
+| Share of ordered units that expire | **0.6–1.9%** | 4.3–6.1% |
+| Days with a shortage (of 366) | 5.0–10.3 | 5.0–11.7 |
 
 Read these with the caveats:
 
 - **This is a simulation, not measured savings.** Real hospital transfusion logs aren't public, so the hospital is
   simulated. Its demand is driven by real public data and calibrated to the national blood utilization survey.
 - **Waste and shortages trade off.** Both policies aim for shortages on about 2% of days. In the default and
-  Wales-audit scenarios our forecast has about 3–4 more shortage days than monthly par (8–9 vs 5); in the
+  Wales-audit scenarios our forecast has about 3–4 more shortage days than monthly par (9 vs 5–6); in the
   Parkland and pessimistic scenarios it has fewer. Quote the two numbers together.
 - **Most of the gain comes from updating the order daily.** A daily weekday forecast without the calendar already
-  cuts waste 42–71% vs monthly par. The appointment calendar then roughly halves what's left when bookings are
+  cuts waste 41–69% vs monthly par. The appointment calendar then roughly halves what's left when bookings are
   reasonably reliable.
 
 ## How the evidence was built
@@ -61,8 +60,9 @@ Full methods, tables and sources: [`platelets/README.md`](platelets/README.md).
 | Folder | What's in it |
 |---|---|
 | [`platelets/`](platelets/) | The order model, the hospital simulation, the real-data calibration, sensitivity checks and charts |
-| [`platelets/outputs/figures/`](platelets/outputs/figures/) | Six comparison charts; open [`index.html`](platelets/outputs/figures/index.html) for the gallery |
-| [`hospital-sim/`](hospital-sim/) | The management app: a Next.js + SQLite procedure scheduler and supply tracker ([README](hospital-sim/README.md)) |
+| [`platelets/outputs/figures/`](platelets/outputs/figures/) | Ten comparison charts; open [`index.html`](platelets/outputs/figures/index.html) for the gallery |
+| [`docs/`](docs/) | The GitHub Pages site: a one-page memo on the model ([`index.html`](docs/index.html)) and the results in charts ([`results.html`](docs/results.html)) |
+| [`hospital-sim/`](hospital-sim/) | Demo app that runs the model: a Next.js + SQLite procedure scheduler and supply tracker ([README](hospital-sim/README.md)) |
 | [`context/`](context/) | The hackathon brief |
 
 More on the model:

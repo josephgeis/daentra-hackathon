@@ -14,6 +14,8 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from statistics import NormalDist
+
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
@@ -366,9 +368,9 @@ def fig_improvements(imp):
     axes[0].set_title("Waste", loc="left", fontsize=12, fontweight="bold")
     axes[1].set_title("Shortages", loc="left", fontsize=12, fontweight="bold")
     fig.subplots_adjust(top=0.8, wspace=0.08, left=0.2)
-    titles(fig, "Reshaping the safety stock doesn't beat the simple model",
-           "Variants that cut waste do it by running short more often: a move along the trade-off, not a better "
-           "model.\nMean of 5 booking scenarios × 3 seeds; every setting chosen on 2023 and scored on 2024.",
+    titles(fig, "Reshaping the safety stock trades waste for shortages",
+           "Variants that cut waste leave more units short (or more shortage days): a move along the trade-off, "
+           "not a clearly better model.\nMean of 5 booking scenarios × 3 seeds; every setting chosen on 2023 and scored on 2024.",
            foot="Simulated 400-bed hospital, test year 2024, mean of 5 booking scenarios × 3 simulation seeds. "
                 "Source: outputs/improvements_summary.csv (src/improvements.py).")
     save(fig, "8_what_didnt_help.png")
@@ -435,6 +437,8 @@ def fig_buffer(runs, zs=np.round(np.union1d(np.arange(1.0, 3.51, 0.1), [1.65, 2.
     par = runs[(runs.scenario == "as written") & (runs.policy == "monthly par (realistic)")]
     par_exp, par_short = par.units_expired.mean(), par.shortage_days.mean()
     both = g.index[(g.expired["mean"] < par_exp) & (g.short_days["mean"] < par_short)]
+    if len(both):
+        print(f"beats monthly par on both from z={both.min()} ({100 * NormalDist().cdf(both.min()):.1f}% coverage)")
 
     blue, gray = POL["calendar + weekday average"][1], POL["monthly par (realistic)"][1]
     fig, axes = plt.subplots(2, 1, figsize=(10, 7.4), sharex=True)
