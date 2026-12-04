@@ -6,7 +6,7 @@ Web version with all ten charts: [`docs/`](docs/index.html) (published with GitH
 
 ## The problem
 
-Platelets last only 5–7 days from collection and usually reach the hospital with 2–4 days left. Order too many and they expire. Order too few and a bleeding patient waits for an emergency delivery. Many blood banks keep a standing order (a "par level") that is reset about once a month. It does not know who is booked tomorrow, so it holds a large cushion, and much of that cushion expires.
+Platelets last only 5–7 days from collection and usually reach the hospital with 2–4 days left. Order too many and they expire. Order too few and a bleeding patient waits for an emergency delivery. According to Mintz & Sanders (*Annals of Clinical and Laboratory Science*, 2020), about 16% of U.S. platelets expire before use under the standard five-day shelf life. Many blood banks keep a standing order (a "par level") that is reset about once a month. It does not know who is booked tomorrow, so it holds a large cushion, and much of that cushion expires.
 
 ## The model
 
