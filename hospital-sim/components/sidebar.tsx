@@ -8,6 +8,7 @@ import {
   Package,
   Users,
   ListChecks,
+  Droplet,
 } from "lucide-react";
 import { titles, type Table } from "@/lib/schema";
 export const sections = [
@@ -28,7 +29,7 @@ export function Sidebar({
   active,
   navigate,
 }: {
-  active: Table | "daily";
+  active: Table | "daily" | "platelets";
   navigate?: (table: Table) => void;
 }) {
   return (
@@ -72,6 +73,16 @@ export function Sidebar({
               >
                 <ListChecks size={18} />
                 Daily supply needs
+              </Link>
+            )}
+            {s.label === "Supplies" && (
+              <Link
+                className="nav-item"
+                aria-current={active === "platelets" ? "page" : undefined}
+                href="/platelet-order"
+              >
+                <Droplet size={18} />
+                Platelet order
               </Link>
             )}
           </div>

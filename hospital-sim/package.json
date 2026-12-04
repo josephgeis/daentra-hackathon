@@ -12,8 +12,9 @@
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "node --experimental-strip-types --test lib/schema.test.ts",
-    "seed": "node scripts/seed.ts"
+    "test": "node --experimental-strip-types --test lib/schema.test.ts tests/platelet-model.test.ts",
+    "seed": "node scripts/seed.ts",
+    "seed:platelets": "node scripts/seed-platelets.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.0",
